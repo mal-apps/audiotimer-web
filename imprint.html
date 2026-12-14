@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imprint — Audio Timer</title>
+  <meta name="description" content="Legal notice and provider identification pursuant to § 5 DDG for the Audio Timer website and Android app.">
+  <meta name="theme-color" content="#0E1113">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-page="imprint">
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html" aria-label="Audio Timer Home" data-i18n-aria-label="nav.brandAria">
+        <img class="app-icon-badge" src="assets/app_icon_512.png" alt="Audio Timer Logo" width="32" height="32">
+        <span class="brand__name">
+          <span>Audio Timer</span>
+          <span class="brand__tag">Android</span>
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <nav aria-label="Main navigation" data-i18n-aria-label="nav.mainAria">
+          <ul id="navMenu" class="nav-links">
+            <li><a href="index.html#modi" data-i18n="nav.modes">Modes</a></li>
+            <li><a href="index.html#features" data-i18n="nav.features">Features</a></li>
+            <li><a href="privacy.html" data-i18n="nav.privacy">Privacy</a></li>
+            <li><a href="imprint.html" class="is-active" aria-current="page" data-i18n="nav.imprint">Imprint</a></li>
+          </ul>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="nav.langSwitchAria">
+          <button type="button" class="lang-switch__btn is-active" data-lang-btn="en" aria-pressed="true">EN</button>
+          <span class="lang-switch__sep" aria-hidden="true">|</span>
+          <button type="button" class="lang-switch__btn" data-lang-btn="de" aria-pressed="false">DE</button>
+        </div>
+
+        <button
+          id="navToggle"
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="navMenu"
+          aria-label="Toggle navigation menu"
+          data-i18n-aria-label="nav.menuToggleAria"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__banner-bg" aria-hidden="true">
+        <img class="page-hero__banner-img" src="assets/bg_gym_calisthenics.jpg" alt="" width="2048" height="1529" style="object-position: center 28%;">
+        <div class="page-hero__studio-fade"></div>
+      </div>
+      <div class="container container--legal page-hero__inner">
+        <span class="status-pill">
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <span data-i18n="imprint.heroBadge">Legal Notice</span>
+        </span>
+        <h1 class="page-hero__title" data-i18n="imprint.heroTitle">Imprint</h1>
+        <p class="page-hero__lead" data-i18n-html="imprint.heroLead">
+          Provider identification pursuant to § 5 of the German Digital Services Act (DDG) for this website and the <strong>Audio Timer</strong> Android app.
+        </p>
+      </div>
+    </section>
+
+    <section class="legal-section">
+      <div class="container container--legal legal-stack">
+        <article class="legal-card legal-card--accent">
+          <h2 data-i18n="imprint.s1Title">Information Pursuant to § 5 DDG</h2>
+          <address class="address-box" data-i18n-html="imprint.s1Address">
+            <strong>Michael Algermissen</strong><br>
+            Weidenring 17<br>
+            38518 Gifhorn<br>
+            Germany
+          </address>
+
+          <h3 data-i18n="imprint.s1ContactHeading">Contact</h3>
+          <p data-i18n-html="imprint.s1ContactEmail">
+            Email: <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>
+          </p>
+        </article>
+
+        <article class="legal-card">
+          <h2 data-i18n="imprint.s2Title">Responsible for Content (§ 18(2) MStV)</h2>
+          <p data-i18n="imprint.s2Text">
+            Michael Algermissen, Weidenring 17, 38518 Gifhorn, Germany.
+          </p>
+        </article>
+
+        <article class="legal-card">
+          <h2 data-i18n="imprint.s3Title">Consumer Dispute Resolution (§ 36 VSBG)</h2>
+          <p data-i18n="imprint.s3Text">
+            We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.
+          </p>
+        </article>
+
+        <article class="legal-card">
+          <h2 data-i18n="imprint.s4Title">Liability &amp; Copyright Notice</h2>
+          <p data-i18n="imprint.s4P1">
+            All contents of this website (texts, graphics, app branding, and design) are subject to German copyright law. Any reproduction or use beyond statutory limits requires prior written consent from the respective rights holder.
+          </p>
+          <p data-i18n-html="imprint.s4P2">
+            For details on how data is handled, please refer to our <a class="legal-link" href="privacy.html">Privacy Policy</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <img class="app-icon-badge" src="assets/app_icon_512.png" alt="Audio Timer Logo" width="32" height="32">
+          <span>Audio Timer</span>
+        </a>
+        <div class="footer-meta" data-i18n="footer.meta">© 2026 Michael Algermissen · Offline-First Workout Timer for Android</div>
+        <div class="footer-trademark" data-i18n="footer.trademark">Google Play and the Google Play logo are trademarks of Google LLC.</div>
+      </div>
+
+      <div class="footer-links">
+        <a href="index.html#modi" data-i18n="nav.modes">Modes</a>
+        <a href="index.html#features" data-i18n="nav.features">Features</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+        <a href="imprint.html" data-i18n="nav.imprint">Imprint</a>
+        <a href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
