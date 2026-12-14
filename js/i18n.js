@@ -496,6 +496,31 @@
     }
   }
 
+  function readBrowserLang() {
+    try {
+      const candidates = [];
+      if (navigator.language) {
+        candidates.push(navigator.language);
+      }
+      if (Array.isArray(navigator.languages)) {
+        candidates.push(...navigator.languages);
+      }
+      for (const candidate of candidates) {
+        if (typeof candidate !== 'string') {
+          continue;
+        }
+        const primary = candidate.trim().toLowerCase().split(/[-_]/)[0];
+        const normalized = normalizeLang(primary);
+        if (normalized) {
+          return normalized;
+        }
+      }
+    } catch (_err) {
+      // Ignore navigator access errors
+    }
+    return null;
+  }
+
   function persistLang(lang) {
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
@@ -504,9 +529,10 @@
     }
   }
 
-  let currentLang = readUrlLang() || readStoredLang() || DEFAULT_LANG;
-  if (readUrlLang()) {
-    persistLang(currentLang);
+  const initialUrlLang = readUrlLang();
+  let currentLang = initialUrlLang || readStoredLang() || readBrowserLang() || DEFAULT_LANG;
+  if (initialUrlLang) {
+    persistLang(initialUrlLang);
   }
 
   function t(key, params) {
