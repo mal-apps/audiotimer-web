@@ -391,7 +391,7 @@ main {
 }
 
 .hero__title {
-  margin: 0 0 16px;
+  margin: 0;
   font-size: clamp(2.4rem, 4.7vw, 3.85rem);
   line-height: 1.06;
   font-weight: 800;
@@ -401,7 +401,7 @@ main {
 
 .hero__tagline {
   display: block;
-  margin-top: 8px;
+  margin: 8px 0 16px;
   font-size: clamp(1.35rem, 2.5vw, 2rem);
   line-height: 1.22;
   font-weight: 700;
@@ -1528,7 +1528,7 @@ main {
   }
 
   .hero__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 
@@ -1629,11 +1629,40 @@ main {
   }
 
   .hero__grid {
-    padding-top: 138px;
+    padding-top: 180px;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .hero__title {
+    order: 1;
+    margin-bottom: 10px;
   }
 
   .hero__badges {
-    margin-bottom: 14px;
+    order: 2;
+    margin-bottom: 16px;
+  }
+
+  .hero__tagline {
+    order: 3;
+    margin: 0 0 14px;
+  }
+
+  .hero__subtitle {
+    order: 4;
+  }
+
+  .hero__actions {
+    order: 5;
+  }
+
+  .hero__trust {
+    order: 6;
   }
 
   .page-hero__banner-bg {
