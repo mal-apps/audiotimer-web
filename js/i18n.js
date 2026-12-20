@@ -265,7 +265,7 @@
       'footer.trademark': 'Google Play und das Google Play-Logo sind Marken von Google LLC.',
 
       // Hero section
-      'hero.badge': 'Voice-Guided Precision',
+      'hero.badge': 'Sprachgeführte Präzision',
       'hero.tagline': '„Trainieren ohne aufs Display zu schauen“',
       'hero.subtitle':
         'Klare Text-to-Speech-Sprachansagen, präzise Einzel-Beeps in zwei Längen und gezielte Haptik führen dich punktgenau durch jedes Satz- und Intervalltraining — inklusive automatischem Musik-Ducking und zuverlässigem Betrieb bei gesperrtem Bildschirm.',
