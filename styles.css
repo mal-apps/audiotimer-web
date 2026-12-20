@@ -1666,11 +1666,44 @@ main {
   }
 
   .page-hero__banner-bg {
-    height: clamp(240px, 58vw, 290px);
+    height: clamp(255px, 64vw, 300px);
+  }
+
+  .page-hero__studio-fade {
+    background: linear-gradient(
+      180deg,
+      rgba(14, 17, 19, 0.14) 0%,
+      rgba(14, 17, 19, 0.34) 34%,
+      rgba(14, 17, 19, 0.84) 66%,
+      #0E1113 88%,
+      #0E1113 100%
+    );
   }
 
   .page-hero__inner {
-    padding-top: 148px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding-top: 180px;
+  }
+
+  .page-hero__title {
+    order: 1;
+    max-width: 100%;
+    margin: 0 0 10px;
+    overflow-wrap: break-word;
+  }
+
+  .page-hero__inner > .status-pill {
+    order: 2;
+    max-width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .page-hero__lead {
+    order: 3;
+    max-width: 100%;
   }
 
   .timer-ring-box {
