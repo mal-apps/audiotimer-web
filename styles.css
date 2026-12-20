@@ -1614,19 +1614,34 @@ main {
   }
 
   .hero__banner-bg {
-    height: 420px;
+    height: clamp(255px, 64vw, 300px);
+  }
+
+  .hero__studio-fade {
+    background: linear-gradient(
+      180deg,
+      rgba(14, 17, 19, 0.14) 0%,
+      rgba(14, 17, 19, 0.34) 34%,
+      rgba(14, 17, 19, 0.84) 66%,
+      #0E1113 88%,
+      #0E1113 100%
+    );
   }
 
   .hero__grid {
-    padding-top: 310px;
+    padding-top: 138px;
+  }
+
+  .hero__badges {
+    margin-bottom: 14px;
   }
 
   .page-hero__banner-bg {
-    height: 420px;
+    height: clamp(240px, 58vw, 290px);
   }
 
   .page-hero__inner {
-    padding-top: 310px;
+    padding-top: 148px;
   }
 
   .timer-ring-box {
