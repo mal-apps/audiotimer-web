@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy — Audio Timer</title>
-  <meta name="description" content="Privacy Policy and GDPR notice for the Audio Timer Android app: 100% offline, no tracking SDKs, local device storage only.">
+  <meta name="description" content="Privacy Policy and GDPR notice for the Audio Timer Android app: local device storage, Google AdMob banner ads, and Google UMP SDK consent management.">
   <meta name="theme-color" content="#0E1113">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
@@ -71,7 +71,7 @@
         </span>
         <h1 class="page-hero__title" data-i18n="privacy.heroTitle">Privacy Policy</h1>
         <p class="page-hero__lead" data-i18n-html="privacy.heroLead">
-          Last updated: December 2026 · Applies to the <strong>Audio Timer</strong> Android app and this informational website.
+          Last updated: December 23, 2026 · Applies to the <strong>Audio Timer</strong> Android app and this informational website.
         </p>
       </div>
     </section>
@@ -83,12 +83,12 @@
           <span class="summary-pill" data-i18n="privacy.summaryPill">Summary at a Glance</span>
           <h2 data-i18n="privacy.summaryTitle">Privacy at a Glance (Google Play)</h2>
           <p data-i18n-html="privacy.summaryIntro">
-            <strong>Audio Timer is built privacy-first and works 100% offline.</strong> We do not collect, store, process, or transmit any personal data to external servers.
+            <strong>Audio Timer is built privacy-first and its core timer features work offline.</strong> We operate no proprietary servers and require no user account. All timer presets and preferences stay strictly local on your device.
           </p>
           <ul>
             <li data-i18n-html="privacy.summaryItem1"><strong>No account required:</strong> You can use the app immediately without signing in or providing personal details.</li>
             <li data-i18n-html="privacy.summaryItem2"><strong>Local storage only:</strong> All timer presets and app preferences (such as voice mode, cue intervals, and selected background) are stored strictly locally on your device using Android Jetpack DataStore.</li>
-            <li data-i18n-html="privacy.summaryItem3"><strong>No ads, analytics, or third-party tracking:</strong> The app contains no advertising SDKs, no analytics tools, and shares no data with third parties.</li>
+            <li data-i18n-html="privacy.summaryItem3"><strong>Advertising with GDPR consent (free version):</strong> The free version displays banner ads via <strong>Google AdMob</strong> and uses the <strong>Google User Messaging Platform (UMP) SDK</strong> to obtain and manage your consent (see Section 4). We use no proprietary analytics or crash-tracking SDKs.</li>
             <li data-i18n-html="privacy.summaryItem4"><strong>Device permissions used solely for timer operation:</strong> Foreground service &amp; notifications keep active timers running reliably while your screen is off; local Text-to-Speech (TTS), audio focus ducking, and vibration deliver workout cues directly on your device.</li>
           </ul>
           <p data-i18n-html="privacy.summaryController">
@@ -116,13 +116,13 @@
         <article class="legal-card">
           <h2 data-i18n="privacy.s2Title">2. Core Principle of Data Processing in Audio Timer</h2>
           <p data-i18n-html="privacy.s2Intro">
-            Protecting your privacy is a foundational architectural principle of <strong>Audio Timer</strong>. The Android app works completely offline and requires no user account.
+            Protecting your privacy is a foundational architectural principle of <strong>Audio Timer</strong>. All timer and workout features work offline and require no user account.
           </p>
           <ul>
-            <li data-i18n-html="privacy.s2Item1"><strong>No collection or server transmission:</strong> The app collects no personal data, transmits nothing to proprietary servers, and stores nothing in the cloud.</li>
+            <li data-i18n-html="privacy.s2Item1"><strong>No proprietary servers or cloud accounts:</strong> We do not collect your workout data, do not transmit it to proprietary servers, and store nothing in a cloud.</li>
             <li data-i18n-html="privacy.s2Item2"><strong>100% local storage on your device:</strong> Your timer configurations and app preferences (e.g., durations, rounds, audio/haptic cues, selected home background) are saved exclusively in your device’s private app storage using Android Jetpack <em>DataStore</em>. This data never leaves your device and is deleted completely when you uninstall the app.</li>
-            <li data-i18n-html="privacy.s2Item3"><strong>No ad SDKs, tracking, or analytics:</strong> Audio Timer contains no advertising networks, no tracking SDKs, and no third-party telemetry or crash analytics services.</li>
-            <li data-i18n-html="privacy.s2Item4"><strong>No sharing with third parties:</strong> Because the app collects no personal data, no data is ever shared with or sold to third parties.</li>
+            <li data-i18n-html="privacy.s2Item3"><strong>No analytics or telemetry SDKs:</strong> Audio Timer contains no third-party usage analytics, behavioral profiling, or crash-reporting SDKs operated by us.</li>
+            <li data-i18n-html="privacy.s2Item4"><strong>Transparent ad delivery only in the free version:</strong> External data processing only takes place within the scope of banner advertising via Google AdMob and GDPR consent management via the Google UMP SDK as described in Section 4.</li>
           </ul>
         </article>
 
@@ -130,7 +130,7 @@
         <article class="legal-card">
           <h2 data-i18n="privacy.s3Title">3. Android System Features &amp; Permissions Used</h2>
           <p data-i18n="privacy.s3Intro">
-            To ensure timers, voice prompts, and signals operate reliably during workouts, Audio Timer accesses the following Android system features strictly locally:
+            To ensure timers, voice prompts, and signals operate reliably during workouts, Audio Timer accesses the following Android system features:
           </p>
 
           <table class="permission-table">
@@ -157,13 +157,53 @@
                 <td><code>VIBRATE</code></td>
                 <td data-i18n="privacy.perm4Desc">Triggers haptic feedback (vibration) at phase transitions, milestones, and timer completion when enabled by you.</td>
               </tr>
+              <tr>
+                <td><code>INTERNET</code><br><code>ACCESS_NETWORK_STATE</code></td>
+                <td data-i18n="privacy.perm5Desc">Used in the free version exclusively to request GDPR consent via the Google UMP SDK and to load banner ads via Google AdMob. All timers continue to work offline without an internet connection.</td>
+              </tr>
             </tbody>
           </table>
         </article>
 
-        <!-- 4. Website Hosting -->
+        <!-- 4. Google AdMob & UMP SDK -->
         <article class="legal-card">
-          <h2 data-i18n="privacy.s4Title">4. Website Hosting (GitHub Pages)</h2>
+          <h2 data-i18n="privacy.sAdmobTitle">4. Advertising &amp; Consent Management (Google AdMob &amp; Google UMP SDK)</h2>
+          <p data-i18n-html="privacy.sAdmobProvider">
+            To finance the free version of <strong>Audio Timer</strong>, we integrate banner advertising via <strong>Google AdMob</strong> as well as the <strong>Google User Messaging Platform (UMP) SDK</strong> for GDPR consent management. The provider in the EEA and Switzerland is <strong>Google Ireland Limited</strong>, Gordon House, Barrow Street, Dublin 4, Ireland.
+          </p>
+
+          <h3 data-i18n="privacy.sAdmobDataHeading">Processed Data</h3>
+          <p data-i18n="privacy.sAdmobDataIntro">
+            Depending on your consent selection, Google AdMob and selected IAB TCF advertising partners may process the following data:
+          </p>
+          <ul>
+            <li data-i18n-html="privacy.sAdmobData1"><strong>Advertising ID:</strong> The Android advertising identifier (<em>Google Advertising ID</em>) for ad delivery, frequency capping, and—with your consent—personalized ads.</li>
+            <li data-i18n-html="privacy.sAdmobData2"><strong>IP address:</strong> Used for technical transmission and to derive your approximate location (e.g., country/region).</li>
+            <li data-i18n-html="privacy.sAdmobData3"><strong>Device &amp; OS information:</strong> Technical details such as device model, operating system version, screen size, and language settings.</li>
+            <li data-i18n-html="privacy.sAdmobData4"><strong>Ad interaction &amp; performance data:</strong> Information on ad impressions, clicks, and ad delivery performance.</li>
+            <li data-i18n-html="privacy.sAdmobData5"><strong>Technical diagnostic data:</strong> Stability, error, and fraud-prevention logs required for reliable ad delivery.</li>
+          </ul>
+
+          <h3 data-i18n="privacy.sAdmobLegalHeading">Legal Bases</h3>
+          <ul>
+            <li data-i18n-html="privacy.sAdmobLegal1"><strong>Consent (Art. 6(1)(a) GDPR &amp; § 25(1) TDDDG):</strong> For storing/reading information on your device and displaying personalized advertising based on your choice in the UMP consent dialog.</li>
+            <li data-i18n-html="privacy.sAdmobLegal2"><strong>Legitimate interest (Art. 6(1)(f) GDPR):</strong> Where individual IAB TCF partners specify legitimate interest for certain purposes (e.g., basic ad measurement or security) in the consent dialog; you can object to this directly within the dialog.</li>
+          </ul>
+
+          <h3 data-i18n="privacy.sAdmobControlHeading">Withdrawal &amp; Management of Your Choice</h3>
+          <p data-i18n-html="privacy.sAdmobControlText">
+            You can review, change, or withdraw your consent at any time directly in the app settings under <strong>“Privacy Settings”</strong>. In addition, you can reset or delete your <strong>Google Advertising ID</strong> at any time in your Android system settings (typically under <em>Settings → Google → Ads</em> or <em>Settings → Privacy → Ads</em>).
+          </p>
+
+          <h3 data-i18n="privacy.sAdmobTransferHeading">Third-Country Data Transfers &amp; Further Information</h3>
+          <p data-i18n-html="privacy.sAdmobTransferText">
+            Data may also be transferred to <strong>Google LLC</strong> in the United States. Google LLC relies on appropriate safeguards under Art. 44 et seq. GDPR, in particular certification under the <strong>EU-U.S. Data Privacy Framework (DPF)</strong> and the European Commission’s <strong>Standard Contractual Clauses (SCCs)</strong>. Further details on how Google processes data can be found in the <a class="legal-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> and under <a class="legal-link" href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google Advertising Technologies</a>.
+          </p>
+        </article>
+
+        <!-- 5. Website Hosting -->
+        <article class="legal-card">
+          <h2 data-i18n="privacy.s4Title">5. Website Hosting (GitHub Pages)</h2>
           <p data-i18n-html="privacy.s4P1">
             This static informational website is hosted via <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). When you visit a web page, your browser technically transmits connection data (such as IP address, date/time, browser type, and requested file) to GitHub servers to deliver the pages and maintain system security (legal basis: Art. 6(1)(f) GDPR).
           </p>
@@ -172,9 +212,9 @@
           </p>
         </article>
 
-        <!-- 5. Contact & Rights -->
+        <!-- 6. Contact & Rights -->
         <article class="legal-card">
-          <h2 data-i18n="privacy.s5Title">5. Contact &amp; Your Rights Under GDPR</h2>
+          <h2 data-i18n="privacy.s5Title">6. Contact &amp; Your Rights Under GDPR</h2>
           <p data-i18n-html="privacy.s5P1">
             If you contact us by email at <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>, your details are processed solely to handle your inquiry (Art. 6(1)(b) or (f) GDPR) and are never shared with third parties.
           </p>
