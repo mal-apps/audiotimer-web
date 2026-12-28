@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy — Audio Timer</title>
-  <meta name="description" content="Privacy Policy and GDPR notice for the Audio Timer Android app: local device storage, Google AdMob banner ads, and Google UMP SDK consent management.">
+  <meta name="description" content="Privacy Policy and GDPR notice for the Audio Timer Android app: local device storage, Google AdMob banner ads, Google UMP SDK consent management, and Google Play Billing.">
   <meta name="theme-color" content="#0E1113">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
@@ -71,7 +71,7 @@
         </span>
         <h1 class="page-hero__title" data-i18n="privacy.heroTitle">Privacy Policy</h1>
         <p class="page-hero__lead" data-i18n-html="privacy.heroLead">
-          Last updated: December 23, 2026 · Applies to the <strong>Audio Timer</strong> Android app and this informational website.
+          Last updated: December 28, 2026 · Applies to the <strong>Audio Timer</strong> Android app and this informational website.
         </p>
       </div>
     </section>
@@ -87,9 +87,10 @@
           </p>
           <ul>
             <li data-i18n-html="privacy.summaryItem1"><strong>No account required:</strong> You can use the app immediately without signing in or providing personal details.</li>
-            <li data-i18n-html="privacy.summaryItem2"><strong>Local storage only:</strong> All timer presets and app preferences (such as voice mode, cue intervals, and selected background) are stored strictly locally on your device using Android Jetpack DataStore.</li>
+            <li data-i18n-html="privacy.summaryItem2"><strong>Local storage only:</strong> All timer presets, custom workouts (Custom Intervals), and app preferences (such as voice mode, cue intervals, and selected background) are stored strictly locally on your device using Android Jetpack DataStore.</li>
             <li data-i18n-html="privacy.summaryItem3"><strong>Advertising with GDPR consent (free version):</strong> The free version displays banner ads via <strong>Google AdMob</strong> and uses the <strong>Google User Messaging Platform (UMP) SDK</strong> to obtain and manage your consent (see Section 4). We use no proprietary analytics or crash-tracking SDKs.</li>
-            <li data-i18n-html="privacy.summaryItem4"><strong>Device permissions used solely for timer operation:</strong> Foreground service &amp; notifications keep active timers running reliably while your screen is off; local Text-to-Speech (TTS), audio focus ducking, and vibration deliver workout cues directly on your device.</li>
+            <li data-i18n-html="privacy.summaryItemBilling"><strong>Optional one-time purchase (Audio Timer Pro):</strong> Unlocking “Audio Timer Pro” is processed exclusively via <strong>Google Play Billing</strong> (see Section 5). We never receive or store any payment or banking details.</li>
+            <li data-i18n-html="privacy.summaryItem4"><strong>Device permissions used solely for timer operation:</strong> Foreground service &amp; notifications keep active timers running reliably while your screen is off; local Text-to-Speech (TTS), audio focus ducking, and vibration deliver workout cues directly on your device. Optional notification access is used strictly locally to display the currently playing song &amp; cover art.</li>
           </ul>
           <p data-i18n-html="privacy.summaryController">
             Controller / Contact: Michael Algermissen, Weidenring 17, 38518 Gifhorn, Germany ·
@@ -120,9 +121,9 @@
           </p>
           <ul>
             <li data-i18n-html="privacy.s2Item1"><strong>No proprietary servers or cloud accounts:</strong> We do not collect your workout data, do not transmit it to proprietary servers, and store nothing in a cloud.</li>
-            <li data-i18n-html="privacy.s2Item2"><strong>100% local storage on your device:</strong> Your timer configurations and app preferences (e.g., durations, rounds, audio/haptic cues, selected home background) are saved exclusively in your device’s private app storage using Android Jetpack <em>DataStore</em>. This data never leaves your device and is deleted completely when you uninstall the app.</li>
+            <li data-i18n-html="privacy.s2Item2"><strong>100% local storage on your device:</strong> Your timer configurations, custom workouts (Custom Intervals), and app preferences (e.g., durations, rounds, audio/haptic cues, selected home background) are saved exclusively in your device’s private app storage using Android Jetpack <em>DataStore</em>. This data never leaves your device and is deleted completely when you uninstall the app.</li>
             <li data-i18n-html="privacy.s2Item3"><strong>No analytics or telemetry SDKs:</strong> Audio Timer contains no third-party usage analytics, behavioral profiling, or crash-reporting SDKs operated by us.</li>
-            <li data-i18n-html="privacy.s2Item4"><strong>Transparent ad delivery only in the free version:</strong> External data processing only takes place within the scope of banner advertising via Google AdMob and GDPR consent management via the Google UMP SDK as described in Section 4.</li>
+            <li data-i18n-html="privacy.s2Item4"><strong>External processing strictly limited to ads &amp; optional purchases:</strong> External data processing takes place exclusively within the scope of banner advertising via Google AdMob and GDPR consent management via the Google UMP SDK in the free version (see Section 4), as well as when purchasing or restoring the optional “Audio Timer Pro” upgrade via Google Play Billing (see Section 5).</li>
           </ul>
         </article>
 
@@ -143,7 +144,7 @@
             <tbody>
               <tr>
                 <td><code>FOREGROUND_SERVICE</code><br><code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code></td>
-                <td data-i18n="privacy.perm1Desc">Keeps active Countdown, Stopwatch, EMOM, and Tabata timers ticking accurately in the background even when your screen is locked, enabling reliable audio cues.</td>
+                <td data-i18n="privacy.perm1Desc">Keeps active Countdown, Stopwatch, EMOM, Tabata, and Custom Intervals timers ticking accurately in the background even when your screen is locked, enabling reliable audio cues.</td>
               </tr>
               <tr>
                 <td><code>POST_NOTIFICATIONS</code></td>
@@ -159,7 +160,11 @@
               </tr>
               <tr>
                 <td><code>INTERNET</code><br><code>ACCESS_NETWORK_STATE</code></td>
-                <td data-i18n="privacy.perm5Desc">Used in the free version exclusively to request GDPR consent via the Google UMP SDK and to load banner ads via Google AdMob. All timers continue to work offline without an internet connection.</td>
+                <td data-i18n="privacy.perm5Desc">Used in the free version to request GDPR consent via the Google UMP SDK and to load banner ads via Google AdMob, as well as to process and restore the optional “Audio Timer Pro” in-app purchase via Google Play Billing. All timers continue to work completely offline without an internet connection.</td>
+              </tr>
+              <tr>
+                <td><code>BIND_NOTIFICATION_LISTENER_SERVICE</code><br><span data-i18n="privacy.perm6Label">Notification Access (optional)</span></td>
+                <td data-i18n="privacy.perm6Desc">Strictly optional and only active if you manually grant permission in Android system settings for “Show Current Song &amp; Cover”. Reads only active media metadata (song title, artist, album art) from your currently playing media player strictly locally on your device to display it on the timer screens. Does not read personal messages or other notifications, does not store metadata permanently, and transmits nothing to any server.</td>
               </tr>
             </tbody>
           </table>
@@ -201,9 +206,26 @@
           </p>
         </article>
 
-        <!-- 5. Website Hosting -->
+        <!-- 5. In-App Purchases (Google Play Billing) -->
         <article class="legal-card">
-          <h2 data-i18n="privacy.s4Title">5. Website Hosting (GitHub Pages)</h2>
+          <h2 data-i18n="privacy.sBillingTitle">5. In-App Purchases (Google Play Billing)</h2>
+          <p data-i18n-html="privacy.sBillingP1">
+            <strong>Audio Timer</strong> offers an optional one-time in-app purchase (<strong>“Audio Timer Pro”</strong>) to unlock all Pro timer modes without limits and permanently remove banner advertising.
+          </p>
+          <p data-i18n-html="privacy.sBillingP2">
+            Payment processing, invoicing, and purchase restoration are handled exclusively by <strong>Google Play</strong> (<strong>Google Ireland Limited</strong>, Gordon House, Barrow Street, Dublin 4, Ireland, for users in the EEA and Switzerland, or <strong>Google LLC</strong>, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA).
+          </p>
+          <p data-i18n-html="privacy.sBillingP3">
+            We never receive access to your payment, credit card, or banking details. The app solely processes the technical entitlement status (purchase entitlement / purchase token via the <strong>Google Play Billing Library</strong>) to unlock Pro features locally on your device and hide advertising.
+          </p>
+          <p data-i18n-html="privacy.sBillingP4">
+            <strong>Legal basis:</strong> Art. 6(1)(b) GDPR (performance of a contract to provide and restore the purchased Pro upgrade). Further details on how Google processes data in connection with Google Play can be found in the <a class="legal-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+          </p>
+        </article>
+
+        <!-- 6. Website Hosting -->
+        <article class="legal-card">
+          <h2 data-i18n="privacy.s4Title">6. Website Hosting (GitHub Pages)</h2>
           <p data-i18n-html="privacy.s4P1">
             This static informational website is hosted via <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). When you visit a web page, your browser technically transmits connection data (such as IP address, date/time, browser type, and requested file) to GitHub servers to deliver the pages and maintain system security (legal basis: Art. 6(1)(f) GDPR).
           </p>
@@ -212,9 +234,9 @@
           </p>
         </article>
 
-        <!-- 6. Contact & Rights -->
+        <!-- 7. Contact & Rights -->
         <article class="legal-card">
-          <h2 data-i18n="privacy.s5Title">6. Contact &amp; Your Rights Under GDPR</h2>
+          <h2 data-i18n="privacy.s5Title">7. Contact &amp; Your Rights Under GDPR</h2>
           <p data-i18n-html="privacy.s5P1">
             If you contact us by email at <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>, your details are processed solely to handle your inquiry (Art. 6(1)(b) or (f) GDPR) and are never shared with third parties.
           </p>
