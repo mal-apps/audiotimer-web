@@ -195,6 +195,8 @@
         '<strong>No analytics or telemetry SDKs:</strong> Audio Timer contains no third-party usage analytics, behavioral profiling, or crash-reporting SDKs operated by us.',
       'privacy.s2Item4':
         '<strong>External processing strictly limited to ads &amp; optional purchases:</strong> External data processing takes place exclusively within the scope of banner advertising via Google AdMob and GDPR consent management via the Google UMP SDK in the free version (see Section 4), as well as when purchasing or restoring the optional “Audio Timer Pro” upgrade via Google Play Billing (see Section 5).',
+      'privacy.s2Item5':
+        '<strong>Target audience (18+):</strong> Audio Timer is intended for adult users and is not directed at children. We do not knowingly collect personal data from children.',
       'privacy.s3Title': '3. Android System Features & Permissions Used',
       'privacy.s3Intro':
         'To ensure timers, voice prompts, and signals operate reliably during workouts, Audio Timer accesses the following Android system features:',
@@ -228,7 +230,7 @@
       'privacy.sAdmobData4':
         '<strong>Ad interaction &amp; performance data:</strong> Information on ad impressions, clicks, and ad delivery performance.',
       'privacy.sAdmobData5':
-        '<strong>Technical diagnostic data:</strong> Stability, error, and fraud-prevention logs required for reliable ad delivery.',
+        '<strong>Technical diagnostic &amp; crash data:</strong> Stability, crash, error, and fraud-prevention logs required for reliable ad delivery.',
       'privacy.sAdmobLegalHeading': 'Legal Bases',
       'privacy.sAdmobLegal1':
         '<strong>Consent (Art. 6(1)(a) GDPR &amp; § 25(1) TDDDG):</strong> For storing/reading information on your device and displaying personalized advertising based on your choice in the UMP consent dialog.',
@@ -251,12 +253,12 @@
         '<strong>Legal basis:</strong> Art. 6(1)(b) GDPR (performance of a contract to provide and restore the purchased Pro upgrade). Further details on how Google processes data in connection with Google Play can be found in the <a class="legal-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.',
       'privacy.s4Title': '6. Website Hosting (GitHub Pages)',
       'privacy.s4P1':
-        'This static informational website is hosted via <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). When you visit a web page, your browser technically transmits connection data (such as IP address, date/time, browser type, and requested file) to GitHub servers to deliver the pages and maintain system security (legal basis: Art. 6(1)(f) GDPR).',
+        'This static informational website is hosted via <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). When you visit a web page, your browser technically transmits connection data (such as IP address, date/time, browser type, and requested file) to GitHub servers to deliver the pages and maintain system security (legal basis: Art. 6(1)(f) GDPR). For data transfers to the United States, GitHub relies on appropriate safeguards under Art. 44 et seq. GDPR (EU-U.S. Data Privacy Framework and Standard Contractual Clauses). Further information can be found in the <a class="legal-link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.',
       'privacy.s4P2':
         'Our website uses <strong>no cookies</strong>, <strong>no web analytics</strong>, and loads <strong>no external fonts or tracking scripts</strong> from third-party providers. Your chosen UI language preference is stored locally in your browser via <code>localStorage</code> solely to remember your selection.',
       'privacy.s5Title': '7. Contact & Your Rights Under GDPR',
       'privacy.s5P1':
-        'If you contact us by email at <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>, your details are processed solely to handle your inquiry (Art. 6(1)(b) or (f) GDPR) and are never shared with third parties.',
+        'If you contact us by email at <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a>, your details are processed solely to handle your inquiry (Art. 6(1)(b) or (f) GDPR) and are never shared with third parties. We delete your inquiry and the associated data as soon as your request has been conclusively resolved and no statutory retention obligations apply.',
       'privacy.s5P2':
         'Under the GDPR, you have the following rights within statutory limits: access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), objection (Art. 21), and the right to lodge a complaint with a supervisory authority (Art. 77 GDPR).',
 
@@ -468,6 +470,8 @@
         '<strong>Keine Analyse- oder Telemetrie-SDKs:</strong> Audio Timer enthält keine eigenen Nutzungsanalyse-, Profiling- oder Absturzanalyse-Dienste von Drittanbietern.',
       'privacy.s2Item4':
         '<strong>Externe Datenverarbeitung ausschließlich für Werbung &amp; optionale Käufe:</strong> Eine externe Datenverarbeitung findet ausschließlich im Rahmen von Google AdMob und dem Google UMP SDK in der kostenlosen Version (siehe Abschnitt 4) sowie beim optionalen Kauf oder Wiederherstellen von „Audio Timer Pro“ über Google Play Billing (siehe Abschnitt 5) statt.',
+      'privacy.s2Item5':
+        '<strong>Zielgruppe (ab 18 Jahren):</strong> Audio Timer richtet sich an erwachsene Nutzerinnen und Nutzer und ist nicht für Kinder konzipiert. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.',
       'privacy.s3Title': '3. Genutzte Android-Funktionen und Berechtigungen',
       'privacy.s3Intro':
         'Damit Timer, Sprachansagen und Signale während des Trainings zuverlässig funktionieren, greift Audio Timer auf folgende Android-Systemfunktionen zu:',
@@ -501,7 +505,7 @@
       'privacy.sAdmobData4':
         '<strong>Werbe-Interaktions- und Leistungsdaten:</strong> Informationen über Anzeigenaufrufe (Impressions), Klicks und die Auslieferungsleistung.',
       'privacy.sAdmobData5':
-        '<strong>Technische Diagnosedaten:</strong> Stabilitäts-, Fehler- und Betrugspräventionsdaten für eine zuverlässige Auslieferung.',
+        '<strong>Technische Diagnose- und Absturzdaten:</strong> Stabilitäts-, Absturz-, Fehler- und Betrugspräventionsdaten für eine zuverlässige Auslieferung.',
       'privacy.sAdmobLegalHeading': 'Rechtsgrundlagen',
       'privacy.sAdmobLegal1':
         '<strong>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO &amp; § 25 Abs. 1 TDDDG):</strong> Für den Zugriff auf bzw. die Speicherung von Informationen auf deinem Endgerät sowie für personalisierte Werbung gemäß deiner Auswahl im UMP-Dialog.',
@@ -524,12 +528,12 @@
         '<strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung zur Bereitstellung und Wiederherstellung des erworbenen Pro-Upgrades). Weitere Informationen zur Datenverarbeitung durch Google im Zusammenhang mit Google Play findest du in der <a class="legal-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.',
       'privacy.s4Title': '6. Hosting dieser Website (GitHub Pages)',
       'privacy.s4P1':
-        'Diese statische Informationswebsite wird über <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA) bereitgestellt. Beim Aufruf einer Webseite übermittelt dein Browser technisch bedingt Verbindungsdaten (z. B. IP-Adresse, Datum/Uhrzeit, Browser-Typ, abgerufene Datei) an die Server von GitHub, um die Seiten auszuliefern und die Systemsicherheit zu gewährleisten (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).',
+        'Diese statische Informationswebsite wird über <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA) bereitgestellt. Beim Aufruf einer Webseite übermittelt dein Browser technisch bedingt Verbindungsdaten (z. B. IP-Adresse, Datum/Uhrzeit, Browser-Typ, abgerufene Datei) an die Server von GitHub, um die Seiten auszuliefern und die Systemsicherheit zu gewährleisten (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO). GitHub stützt sich für Datenübermittlungen in die USA auf geeignete Garantien gemäß Art. 44 ff. DSGVO (EU-U.S. Data Privacy Framework und Standardvertragsklauseln). Weitere Informationen findest du in der <a class="legal-link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub</a>.',
       'privacy.s4P2':
         'Unsere Website setzt <strong>keine Cookies</strong>, <strong>keine Web-Analytics</strong> und lädt <strong>keine externen Schriftarten oder Tracking-Skripte</strong> von Drittanbietern nach. Deine gewählte Sprachauswahl wird ausschließlich lokal in deinem Browser über <code>localStorage</code> gespeichert.',
       'privacy.s5Title': '7. Kontakt & deine Rechte nach DSGVO',
       'privacy.s5P1':
-        'Wenn du uns per E-Mail an <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a> kontaktierst, werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage verarbeitet (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO) und nicht an Dritte weitergegeben.',
+        'Wenn du uns per E-Mail an <a class="legal-link" href="mailto:growthbloom.app@gmail.com">growthbloom.app@gmail.com</a> kontaktierst, werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage verarbeitet (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO) und nicht an Dritte weitergegeben. Wir löschen deine Anfrage und die zugehörigen Daten, sobald dein Anliegen abschließend geklärt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.',
       'privacy.s5P2':
         'Dir stehen nach der DSGVO im Rahmen der gesetzlichen Voraussetzungen folgende Rechte zu: Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO), Widerspruch (Art. 21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO).',
 
