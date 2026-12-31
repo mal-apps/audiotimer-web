@@ -321,10 +321,12 @@
     ringArc.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
   }
 
-  /* 4 Distinct Synthesized Workout Beat Tracks (Pure Web Audio API) */
+  /* 10 Distinct Synthesized Workout Beat Tracks — one fresh track for every EMOM round */
   const DEMO_TRACKS = [
     {
-      name: 'Track 01 · Overdrive Pulse',
+      name: '01 · Overdrive Pulse',
+      artist: 'Pulse Lab',
+      style: 'Electro House',
       bpm: 126,
       bassWave: 'sawtooth',
       bassCutoff: 440,
@@ -334,7 +336,9 @@
       bass: [82.41, 0, 82.41, 0, 98.0, 0, 110.0, 0, 82.41, 0, 73.42, 0, 98.0, 0, 110.0, 0],
     },
     {
-      name: 'Track 02 · Sprint Mode',
+      name: '02 · Sprint Mode',
+      artist: 'Volt Runner',
+      style: 'HIIT Techno',
       bpm: 138,
       bassWave: 'square',
       bassCutoff: 560,
@@ -344,24 +348,100 @@
       bass: [92.5, 0, 185.0, 92.5, 110.0, 0, 123.47, 0, 92.5, 0, 185.0, 0, 146.83, 0, 123.47, 110.0],
     },
     {
-      name: 'Track 03 · Iron Tempo',
+      name: '03 · Iron Tempo',
+      artist: 'Heavy Grid',
+      style: 'Dark Bass',
       bpm: 118,
       bassWave: 'sawtooth',
-      bassCutoff: 370,
+      bassCutoff: 360,
       kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
       hat: [0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
       bass: [73.42, 0, 0, 73.42, 87.31, 0, 98.0, 0, 73.42, 0, 65.41, 0, 87.31, 0, 73.42, 0],
     },
     {
-      name: 'Track 04 · Final Push',
+      name: '04 · Kinetic Surge',
+      artist: 'Neon Circuit',
+      style: 'Synth Drive',
       bpm: 132,
       bassWave: 'triangle',
-      bassCutoff: 640,
+      bassCutoff: 620,
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
       hat: [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
       bass: [110.0, 0, 130.81, 0, 146.83, 0, 164.81, 0, 110.0, 0, 146.83, 0, 164.81, 146.83, 130.81, 0],
+    },
+    {
+      name: '05 · Barbell Riot',
+      artist: 'Steelworks',
+      style: 'Industrial',
+      bpm: 124,
+      bassWave: 'square',
+      bassCutoff: 400,
+      kick: [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0],
+      hat: [0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
+      bass: [65.41, 65.41, 0, 77.78, 87.31, 0, 77.78, 0, 65.41, 0, 98.0, 0, 87.31, 77.78, 65.41, 0],
+    },
+    {
+      name: '06 · Apex Velocity',
+      artist: 'Hyperline',
+      style: 'Fast Break',
+      bpm: 144,
+      bassWave: 'sawtooth',
+      bassCutoff: 680,
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      hat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      bass: [98.0, 0, 98.0, 116.54, 130.81, 0, 146.83, 0, 98.0, 0, 130.81, 0, 116.54, 0, 98.0, 87.31],
+    },
+    {
+      name: '07 · Deep Grit',
+      artist: 'Subforge',
+      style: 'Trap Bounce',
+      bpm: 116,
+      bassWave: 'triangle',
+      bassCutoff: 340,
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+      hat: [1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1],
+      clap: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      bass: [61.74, 0, 0, 61.74, 0, 73.42, 82.41, 0, 61.74, 0, 0, 73.42, 92.5, 0, 82.41, 0],
+    },
+    {
+      name: '08 · Turbo Cadence',
+      artist: 'Aero Beats',
+      style: 'Tech House',
+      bpm: 130,
+      bassWave: 'sawtooth',
+      bassCutoff: 500,
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+      hat: [0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      bass: [87.31, 0, 130.81, 0, 87.31, 103.83, 116.54, 0, 87.31, 0, 130.81, 0, 116.54, 0, 103.83, 0],
+    },
+    {
+      name: '09 · Redline Focus',
+      artist: 'Kinetix',
+      style: 'Hard Electro',
+      bpm: 136,
+      bassWave: 'square',
+      bassCutoff: 590,
+      kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat: [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      bass: [103.83, 0, 103.83, 0, 123.47, 0, 138.59, 0, 103.83, 123.47, 155.56, 0, 138.59, 0, 123.47, 0],
+    },
+    {
+      name: '10 · Final Push',
+      artist: 'Peak State',
+      style: 'Power Anthem',
+      bpm: 140,
+      bassWave: 'sawtooth',
+      bassCutoff: 650,
+      kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
+      hat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
+      bass: [110.0, 0, 164.81, 0, 146.83, 0, 164.81, 196.0, 110.0, 0, 146.83, 0, 164.81, 196.0, 220.0, 0],
     },
   ];
 
@@ -661,7 +741,8 @@
       nowPlayingBar.classList.toggle('is-ducking', isMusicDucked);
     }
     if (nowPlayingDuckPill) {
-      nowPlayingDuckPill.hidden = !isMusicDucked;
+      nowPlayingDuckPill.classList.toggle('is-visible', isMusicDucked);
+      nowPlayingDuckPill.setAttribute('aria-hidden', String(!isMusicDucked));
     }
   }
 
@@ -976,6 +1057,7 @@
     }
 
     nowPlayingBar.dataset.trackIdx = String(currentTrackIdx);
+    nowPlayingBar.dataset.trackAccent = String(currentTrackIdx % 5);
 
     if (nowPlayingTrack) {
       nowPlayingTrack.textContent = track.name;
@@ -989,7 +1071,11 @@
 
     if (nowPlayingSub) {
       nowPlayingSub.textContent = soundEnabled
-        ? t('widget.nowPlayingPlaying', { bpm: track.bpm })
+        ? t('widget.nowPlayingPlaying', {
+            artist: track.artist,
+            style: track.style,
+            bpm: track.bpm,
+          })
         : t('widget.nowPlayingMuted');
     }
 

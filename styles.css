@@ -714,6 +714,18 @@ main {
   --widget-accent-soft: rgba(255, 183, 77, 0.12);
 }
 
+/* Disabled / inactive controls inside the live demo widget */
+.phone-mockup button:disabled,
+.phone-mockup [aria-disabled="true"],
+.phone-mockup .is-disabled {
+  opacity: 0.38 !important;
+  filter: grayscale(0.85) saturate(0.2);
+  cursor: not-allowed !important;
+  pointer-events: none;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
 /* Demo Mode Tabs (Tabata vs EMOM + Music Skip) */
 .demo-tabs {
   display: grid;
@@ -728,10 +740,10 @@ main {
 
 .demo-tabs__btn {
   padding: 8px 10px;
-  border: 1px solid transparent;
+  border: 1px solid rgba(142, 142, 147, 0.22);
   border-radius: 9px;
-  background: transparent;
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  color: #D1D1D6;
   font-size: 0.77rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -743,6 +755,8 @@ main {
 
 .demo-tabs__btn:hover {
   color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(245, 245, 247, 0.32);
 }
 
 .demo-tabs__btn:active {
@@ -754,28 +768,35 @@ main {
   background: var(--fill-lime);
   border-color: var(--border-lime);
   color: var(--neon-lime);
-  box-shadow: 0 0 14px rgba(198, 255, 0, 0.12);
+  box-shadow: 0 0 14px rgba(198, 255, 0, 0.14);
 }
 
+/* Passive read-only EMOM status strip (intentionally non-clickable) */
 .emom-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 11px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  background: rgba(12, 14, 16, 0.85);
-  border: 1px solid var(--border-lime);
+  min-height: 46px;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: rgba(12, 14, 16, 0.48);
+  border: 1px dashed rgba(142, 142, 147, 0.24);
+  opacity: 0.45;
+  filter: saturate(0.28);
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
 }
 
 .emom-strip__pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--neon-lime);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #C7C7CC;
 }
 
 .emom-strip__pill svg {
@@ -790,28 +811,31 @@ main {
   white-space: nowrap;
 }
 
-/* Now Playing Bar inside Demo Widget */
+/* Now Playing Bar inside Demo Widget (0 px layout shift during ducking) */
 .now-playing {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 68px;
   padding: 9px 10px;
   margin-bottom: 10px;
   border-radius: 13px;
   background: rgba(11, 14, 16, 0.92);
   border: 1px solid rgba(142, 142, 147, 0.24);
+  box-shadow: inset 0 0 0 1px transparent;
   transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .now-playing.is-ducking {
   border-color: var(--border-amber);
   background: rgba(255, 183, 77, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 183, 77, 0.32), 0 0 16px rgba(255, 183, 77, 0.12);
 }
 
 .now-playing.is-skipped {
   border-color: var(--border-lime);
   background: rgba(198, 255, 0, 0.11);
-  box-shadow: 0 0 20px rgba(198, 255, 0, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(198, 255, 0, 0.32), 0 0 20px rgba(198, 255, 0, 0.16);
 }
 
 .now-playing__art {
@@ -822,28 +846,37 @@ main {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
   color: var(--neon-lime);
   background: linear-gradient(135deg, rgba(198, 255, 0, 0.22), rgba(0, 229, 255, 0.14));
   border: 1px solid rgba(198, 255, 0, 0.28);
   transition: background var(--transition-smooth), color var(--transition-smooth), border-color var(--transition-smooth);
 }
 
-.now-playing[data-track-idx="1"] .now-playing__art {
+.now-playing[data-track-accent="1"] .now-playing__art {
   color: var(--rest-cyan);
   background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(198, 255, 0, 0.12));
   border-color: rgba(0, 229, 255, 0.34);
 }
 
-.now-playing[data-track-idx="2"] .now-playing__art {
+.now-playing[data-track-accent="2"] .now-playing__art {
   color: var(--paused-amber);
   background: linear-gradient(135deg, rgba(255, 183, 77, 0.24), rgba(198, 255, 0, 0.10));
   border-color: rgba(255, 183, 77, 0.34);
 }
 
-.now-playing[data-track-idx="3"] .now-playing__art {
+.now-playing[data-track-accent="3"] .now-playing__art {
   color: #D2FF33;
   background: linear-gradient(135deg, rgba(198, 255, 0, 0.28), rgba(255, 183, 77, 0.14));
   border-color: rgba(198, 255, 0, 0.38);
+}
+
+.now-playing[data-track-accent="4"] .now-playing__art {
+  color: #64FFDA;
+  background: linear-gradient(135deg, rgba(100, 255, 218, 0.24), rgba(0, 229, 255, 0.14));
+  border-color: rgba(100, 255, 218, 0.36);
 }
 
 .now-playing__art svg {
@@ -860,15 +893,23 @@ main {
   display: flex;
   align-items: center;
   gap: 6px;
+  height: 20px;
+  min-height: 20px;
   margin-bottom: 1px;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .now-playing__eyebrow {
   font-size: 0.62rem;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .now-playing.is-skipped .now-playing__eyebrow {
@@ -878,14 +919,27 @@ main {
 .now-playing__duck-pill {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  height: 18px;
+  padding: 0 6px;
   border-radius: var(--radius-pill);
   font-size: 0.6rem;
   font-weight: 800;
+  line-height: 1;
   letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--paused-amber);
   background: rgba(255, 183, 77, 0.15);
   border: 1px solid rgba(255, 183, 77, 0.38);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+.now-playing__duck-pill.is-visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 .now-playing__title-wrap {
@@ -925,11 +979,11 @@ main {
 }
 
 .now-playing__skip {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
-  border: 1px solid var(--border-neutral);
-  background: rgba(28, 28, 31, 0.88);
+  border: 1px solid rgba(245, 245, 247, 0.28);
+  background: rgba(34, 40, 46, 0.96);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -994,12 +1048,12 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 26px;
-  padding: 0 9px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: rgba(14, 17, 19, 0.85);
-  border: 1px solid var(--border-neutral);
-  color: var(--text-secondary);
+  background: rgba(34, 40, 46, 0.96);
+  border: 1px solid rgba(245, 245, 247, 0.3);
+  color: var(--text-primary);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -1009,8 +1063,9 @@ main {
 }
 
 .sound-toggle:hover {
-  color: var(--text-primary);
-  border-color: rgba(245, 245, 247, 0.35);
+  color: var(--neon-lime);
+  border-color: var(--border-lime);
+  background: rgba(42, 50, 56, 0.98);
 }
 
 .sound-toggle:active {
@@ -1042,16 +1097,20 @@ main {
   display: block;
 }
 
-/* Animated 5-bar Audio Equalizer (matching app icon motif) */
+/* Passive 5-bar Audio Equalizer (decorative level meter, non-clickable) */
 .equalizer {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 26px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(14, 17, 19, 0.7);
-  border: 1px solid var(--border-neutral);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--transition-fast), filter var(--transition-fast);
 }
 
 .equalizer__bar {
@@ -1070,11 +1129,15 @@ main {
   transform: scaleY(0.38);
 }
 
+.phone-mockup[data-sound="off"] .equalizer {
+  opacity: 0.36;
+  filter: saturate(0);
+}
+
 .phone-mockup[data-sound="off"] .equalizer__bar {
   background: var(--text-secondary);
   animation-play-state: paused;
   transform: scaleY(0.32);
-  opacity: 0.42;
 }
 
 .equalizer.is-speaking .equalizer__bar {
@@ -1103,6 +1166,7 @@ main {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
+  min-height: 46px;
   padding: 5px;
   border-radius: 14px;
   background: rgba(12, 14, 16, 0.85);
@@ -1112,19 +1176,21 @@ main {
 
 .phase-switch__btn {
   padding: 8px 10px;
-  border: 1px solid transparent;
+  border: 1px solid rgba(142, 142, 147, 0.22);
   border-radius: 10px;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: #D1D1D6;
   transition: all var(--transition-fast);
 }
 
 .phase-switch__btn:hover {
   color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(245, 245, 247, 0.32);
 }
 
 .phase-switch__btn:active {
@@ -1211,18 +1277,21 @@ main {
   color: var(--text-secondary);
 }
 
-/* Live Voice-Cue Banner inside Mockup */
+/* Live Voice-Cue Banner inside Mockup (passive status bar, non-clickable) */
 .cue-banner {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   padding: 10px 12px;
   margin-bottom: 14px;
   border-radius: 12px;
-  background: rgba(14, 17, 19, 0.8);
-  border: 1px solid var(--border-neutral);
+  background: rgba(14, 17, 19, 0.72);
+  border: 1px solid rgba(142, 142, 147, 0.18);
   font-size: 0.8125rem;
-  color: #E5E5EA;
+  color: #D1D1D6;
+  cursor: default;
+  user-select: none;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -1261,17 +1330,18 @@ main {
   padding-inline: 0.85rem;
   white-space: nowrap;
   border-radius: 12px;
-  border: 1px solid var(--border-neutral);
-  background: var(--surface-tile);
+  border: 1px solid rgba(245, 245, 247, 0.28);
+  background: rgba(34, 40, 46, 0.95);
   color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .ctrl-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(245, 245, 247, 0.35);
+  border-color: var(--border-lime);
+  background: rgba(42, 50, 56, 0.98);
 }
 
 .ctrl-btn:active {
@@ -2811,15 +2881,6 @@ main {
     max-width: 100%;
   }
 
-  .timer-ring-box {
-    width: 206px;
-    height: 206px;
-  }
-
-  .timer-ring__digits {
-    font-size: 2.65rem;
-  }
-
   .mockup__controls {
     grid-template-columns: 1fr 1fr;
   }
@@ -2854,6 +2915,50 @@ main {
   .permission-table td:first-child {
     padding: 4px 0 4px 0.5rem;
     border: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__grid {
+    padding-inline: 14px;
+  }
+
+  .hero__mockup-wrap {
+    width: 100%;
+  }
+
+  .phone-mockup {
+    max-width: 440px;
+    padding: 14px 12px 16px;
+    border-radius: 22px;
+  }
+
+  .timer-ring-box {
+    width: min(100%, clamp(256px, 76vw, 320px));
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin: 4px auto 16px;
+  }
+
+  .timer-ring__inner {
+    inset: 11%;
+    gap: clamp(6px, 2vw, 10px);
+  }
+
+  .timer-ring__phase-label {
+    font-size: clamp(0.84rem, 3.2vw, 1.02rem);
+    line-height: 1.2;
+    max-width: 88%;
+  }
+
+  .timer-ring__digits {
+    font-size: clamp(3.35rem, 14vw, 4.35rem);
+    line-height: 1;
+  }
+
+  .timer-ring__total {
+    font-size: clamp(0.8rem, 2.9vw, 0.94rem);
+    line-height: 1.2;
   }
 }
 
