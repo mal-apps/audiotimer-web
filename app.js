@@ -310,7 +310,10 @@
   const EMOM_TOTAL_ROUNDS = 10;
   const EMOM_TOTAL_WORKOUT_MS = EMOM_TOTAL_ROUNDS * EMOM_ROUND_MS;
 
-  const FINAL_COUNTDOWN_SECONDS = 5;
+  // Exact countdown windows from TabataEngine.kt (5 s) & EmomEngine.kt (10 s)
+  const TABATA_FINAL_COUNTDOWN_SECONDS = 5;
+  const EMOM_FINAL_COUNTDOWN_SECONDS = 10;
+  const EMOM_HALFWAY_REMAINING_SECOND = 30;
 
   const RADIUS = 108;
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -362,25 +365,45 @@
     },
   ];
 
-  /* Coaching phrases */
-  const WORK_ROUND_CUE_KEYS = [
-    'widget.coach.work1',
-    'widget.coach.work2',
-    'widget.coach.work3',
-    'widget.coach.work4',
-    'widget.coach.work5',
+  /* Coaching phrases — 1:1 from values/strings.xml & values-de/strings.xml */
+  const TABATA_WORK_CUE_KEYS = [
+    'widget.coach.tabataWork1',
+    'widget.coach.tabataWork2',
+    'widget.coach.tabataWork3',
+    'widget.coach.tabataWork4',
+    'widget.coach.tabataWork5',
+    'widget.coach.tabataWork6',
+    'widget.coach.tabataWork7',
+    'widget.coach.tabataWork8',
+    'widget.coach.tabataWork9',
+    'widget.coach.tabataWork10',
+    'widget.coach.tabataWork11',
+    'widget.coach.tabataWork12',
   ];
-  const DEMO_WORK_CUE_KEYS = [
-    'widget.coach.go',
-    'widget.coach.halfway',
-    'widget.coach.work2',
-    'widget.coach.work3',
-    'widget.coach.finalRound',
+  const TABATA_REST_CUE_KEYS = [
+    'widget.coach.tabataRest1',
+    'widget.coach.tabataRest2',
+    'widget.coach.tabataRest3',
+    'widget.coach.tabataRest4',
   ];
-  const REST_CUE_KEYS = [
-    'widget.coach.rest1',
-    'widget.coach.rest2',
-    'widget.coach.rest3',
+  const EMOM_ROUND_CUE_KEYS = [
+    'widget.coach.emomRound1',
+    'widget.coach.emomRound2',
+    'widget.coach.emomRound3',
+    'widget.coach.emomRound4',
+    'widget.coach.emomRound5',
+    'widget.coach.emomRound6',
+    'widget.coach.emomRound7',
+    'widget.coach.emomRound8',
+    'widget.coach.emomRound9',
+    'widget.coach.emomRound10',
+    'widget.coach.emomRound11',
+    'widget.coach.emomRound12',
+  ];
+  const EMOM_HALFWAY_CUE_KEYS = [
+    'widget.coach.emomHalfway1',
+    'widget.coach.emomHalfway2',
+    'widget.coach.emomHalfway3',
   ];
   const DEMO_COUNTDOWN_DIGITS = ['3', '2', '1'];
 
@@ -751,7 +774,7 @@
     stopActiveBeeps();
     const now = ctx.currentTime + 0.005;
 
-    if (kind === 'double' || kind === 'chime') {
+    if (kind === 'double') {
       // Tabata rest cue (TimerForegroundService.playTabataRestDoubleBeep):
       // two 120 ms short beeps with a 220 ms start-to-start gap.
       scheduleBeepBuffer(ctx, shortBeepBuffer, now);
@@ -777,6 +800,7 @@
 
   const cachedVoicesByLang = { de: null, en: null };
   let speechDelayTimeoutId = null;
+  let speechSeqId = 0;
 
   function scoreVoiceCandidate(voice, lang) {
     const name = voice.name || '';
@@ -850,6 +874,7 @@
   }
 
   function cancelSpeech() {
+    speechSeqId += 1;
     if (speechDelayTimeoutId) {
       window.clearTimeout(speechDelayTimeoutId);
       speechDelayTimeoutId = null;
@@ -872,16 +897,21 @@
       return;
     }
     cancelSpeech();
+    const mySeq = speechSeqId;
 
     const triggerSpeak = () => {
-      if (!soundEnabled) {
+      if (!soundEnabled || mySeq !== speechSeqId) {
         return;
       }
       if (!hasSpeechSupport) {
-        playWebAudioBeep('chime');
-        if (typeof onDone === 'function') {
-          window.setTimeout(onDone, 340);
-        }
+        // The Android beep was already played by playCueSequence; never fire a duplicate fallback beep.
+        window.setTimeout(() => {
+          if (mySeq !== speechSeqId) return;
+          restoreMusicVolume(activeDuckToken);
+          if (typeof onDone === 'function') {
+            onDone();
+          }
+        }, 340);
         return;
       }
 
@@ -893,12 +923,13 @@
         if (voice) {
           utterance.voice = voice;
         }
-        utterance.rate = 1.1;
-        utterance.pitch = 1.06;
+        // Matches SpeechManager.kt energetic prosody (1.12x rate, 1.05 pitch)
+        utterance.rate = 1.12;
+        utterance.pitch = 1.05;
 
         let settled = false;
         const finish = () => {
-          if (settled) {
+          if (settled || mySeq !== speechSeqId) {
             return;
           }
           settled = true;
@@ -909,16 +940,17 @@
         };
 
         utterance.onend = finish;
-        utterance.onerror = () => {
-          playWebAudioBeep('chime');
-          finish();
-        };
+        // Never trigger a fallback beep on error/cancel/interrupt — browsers fire onerror
+        // whenever speechSynthesis.cancel() interrupts a previous utterance.
+        utterance.onerror = finish;
 
         window.speechSynthesis.speak(utterance);
       } catch (_err) {
-        playWebAudioBeep('chime');
-        if (typeof onDone === 'function') {
-          window.setTimeout(onDone, 340);
+        if (mySeq === speechSeqId) {
+          window.setTimeout(() => restoreMusicVolume(activeDuckToken), 140);
+          if (typeof onDone === 'function') {
+            onDone();
+          }
         }
       }
     };
@@ -1005,13 +1037,14 @@
     lastTick: performance.now(),
     lastDisplayedSecond: 14,
     workCueIdx: 0,
-    demoWorkCueIdx: 0,
     restCueIdx: 0,
+    emomRoundCueIdx: 0,
+    emomHalfwayCueIdx: 0,
     demoDigitIdx: 0,
     nextDemoBeepKind: 'long',
     lastCue: {
       type: 'cueKey',
-      cueKey: WORK_ROUND_CUE_KEYS[0],
+      cueKey: TABATA_WORK_CUE_KEYS[0],
       cueParams: { round: 3 },
       phrase: null,
       statusKey: null,
@@ -1023,44 +1056,54 @@
   let speakingTimeoutId = null;
   let pendingSkipTimeoutId = null;
 
+  /* Exact cue selection mirroring TabataSpeechFormatter.kt & EmomSpeechFormatter.kt */
   function pickWorkCue(round, index, options = {}) {
-    const { allowSpecial = true, demo = false } = options;
-    if (demo) {
-      return {
-        cueKey: DEMO_WORK_CUE_KEYS[index % DEMO_WORK_CUE_KEYS.length],
-        cueParams: { round },
-      };
-    }
+    const { allowSpecial = true } = options;
     if (allowSpecial) {
-      if (round === 1) return { cueKey: 'widget.coach.go', cueParams: undefined };
+      if (round === 1) {
+        return { cueKey: 'widget.coach.go', cueParams: undefined };
+      }
       if (round === Math.floor(TABATA_TOTAL_ROUNDS / 2) + 1) {
-        return { cueKey: 'widget.coach.halfway', cueParams: undefined };
+        return { cueKey: 'widget.coach.tabataHalfway', cueParams: undefined };
       }
       if (round === TABATA_TOTAL_ROUNDS) {
-        return { cueKey: 'widget.coach.finalRound', cueParams: undefined };
+        return { cueKey: 'widget.coach.tabataFinalRound', cueParams: undefined };
       }
     }
     return {
-      cueKey: WORK_ROUND_CUE_KEYS[index % WORK_ROUND_CUE_KEYS.length],
+      cueKey: TABATA_WORK_CUE_KEYS[index % TABATA_WORK_CUE_KEYS.length],
       cueParams: { round },
     };
   }
 
   function pickRestCue(index) {
     return {
-      cueKey: REST_CUE_KEYS[index % REST_CUE_KEYS.length],
+      cueKey: TABATA_REST_CUE_KEYS[index % TABATA_REST_CUE_KEYS.length],
       cueParams: undefined,
     };
   }
 
-  function pickEmomRoundCue(round) {
+  function pickEmomRoundCue(round, index) {
+    if (round === 1) {
+      return { cueKey: 'widget.coach.go', cueParams: undefined };
+    }
     if (round === EMOM_TOTAL_ROUNDS) {
-      return { cueKey: 'widget.coach.emomFinal', cueParams: { round } };
+      return { cueKey: 'widget.coach.emomFinalRound', cueParams: undefined };
     }
     if (round === Math.floor(EMOM_TOTAL_ROUNDS / 2) + 1) {
-      return { cueKey: 'widget.coach.emomHalfway', cueParams: { round } };
+      return { cueKey: 'widget.coach.emomWorkoutHalfway', cueParams: { round } };
     }
-    return { cueKey: 'widget.coach.emomRound', cueParams: { round } };
+    return {
+      cueKey: EMOM_ROUND_CUE_KEYS[index % EMOM_ROUND_CUE_KEYS.length],
+      cueParams: { round },
+    };
+  }
+
+  function pickEmomHalfwayCue(index) {
+    return {
+      cueKey: EMOM_HALFWAY_CUE_KEYS[index % EMOM_HALFWAY_CUE_KEYS.length],
+      cueParams: undefined,
+    };
   }
 
   function resolveCuePhrase(cueSpec) {
@@ -1225,14 +1268,23 @@
       pendingSkipTimeoutId = null;
     }
 
-    state.round = state.round >= EMOM_TOTAL_ROUNDS ? 1 : state.round + 1;
+    const finishedLastRound = state.round >= EMOM_TOTAL_ROUNDS;
+    state.round = finishedLastRound ? 1 : state.round + 1;
     state.phase = 'work';
     state.remainingMs = EMOM_ROUND_MS;
     state.lastDisplayedSecond = Math.ceil(EMOM_ROUND_MS / 1000);
     state.running = true;
     state.lastTick = performance.now();
 
-    const cueSpec = pickEmomRoundCue(state.round);
+    let cueSpec;
+    if (finishedLastRound) {
+      // End of round 10: Long beep + WorkoutComplete, deliberately NO track skip (TimerForegroundService.kt)
+      cueSpec = { cueKey: 'widget.coach.emomComplete', cueParams: undefined };
+    } else {
+      cueSpec = pickEmomRoundCue(state.round, state.emomRoundCueIdx);
+      state.emomRoundCueIdx += 1;
+    }
+
     if (enableAudio && !soundEnabled) {
       setSoundEnabled(true);
     }
@@ -1241,12 +1293,14 @@
 
     if (soundEnabled) {
       playCueSequence('long', cueSpec);
-      // Matches Android EMOM_LONG_BEEP_FOCUS_RELEASE_MILLIS (650 ms)
-      pendingSkipTimeoutId = window.setTimeout(() => {
-        pendingSkipTimeoutId = null;
-        skipToNextTrack();
-      }, 650);
-    } else {
+      if (!finishedLastRound) {
+        // Matches Android EMOM_LONG_BEEP_FOCUS_RELEASE_MILLIS (650 ms)
+        pendingSkipTimeoutId = window.setTimeout(() => {
+          pendingSkipTimeoutId = null;
+          skipToNextTrack();
+        }, 650);
+      }
+    } else if (!finishedLastRound) {
       skipToNextTrack();
     }
 
@@ -1303,14 +1357,14 @@
 
     if (nextMode === 'emom') {
       state.round = 3;
-      state.remainingMs = 12_000; // Reaches 00:00 quickly to showcase live auto track skip
+      state.remainingMs = 12_000; // Reaches 10s final countdown & 00:00 auto track skip quickly
       state.lastDisplayedSecond = 12;
-      showCue(pickEmomRoundCue(state.round), { flash: false });
+      showCue(pickEmomRoundCue(state.round, 0), { flash: false });
     } else {
       state.round = 3;
       state.remainingMs = 14_000;
       state.lastDisplayedSecond = 14;
-      showCue({ cueKey: WORK_ROUND_CUE_KEYS[0], cueParams: { round: 3 } }, { flash: false });
+      showCue({ cueKey: TABATA_WORK_CUE_KEYS[0], cueParams: { round: 3 } }, { flash: false });
     }
 
     render();
@@ -1434,7 +1488,8 @@
       const nextEnabled = !soundEnabled;
       setSoundEnabled(nextEnabled);
       if (nextEnabled) {
-        playWebAudioBeep('short');
+        // Beat starts immediately as audible confirmation — no synthetic beep that could
+        // collide with an upcoming countdown tick and sound like a double-beep.
         pulseEqualizer(420);
         showStatusCue('widget.cueSoundOn');
       } else {
@@ -1488,15 +1543,15 @@
       let cueSpec;
       if (kind === 'long') {
         if (state.phase === 'work') {
-          cueSpec = pickWorkCue(state.round, state.demoWorkCueIdx, { demo: true });
-          state.demoWorkCueIdx += 1;
+          cueSpec = pickWorkCue(state.round, state.workCueIdx, { allowSpecial: false });
+          state.workCueIdx += 1;
         } else {
           cueSpec = pickRestCue(state.restCueIdx);
           state.restCueIdx += 1;
         }
       } else {
         const currentSec = Math.ceil(state.remainingMs / 1000);
-        if (currentSec >= 1 && currentSec <= FINAL_COUNTDOWN_SECONDS) {
+        if (currentSec >= 1 && currentSec <= TABATA_FINAL_COUNTDOWN_SECONDS) {
           cueSpec = String(currentSec);
         } else {
           cueSpec = DEMO_COUNTDOWN_DIGITS[state.demoDigitIdx % DEMO_COUNTDOWN_DIGITS.length];
@@ -1547,15 +1602,25 @@
           triggerEmomRoundSwitch({ enableAudio: false });
         } else {
           let cueSpec;
+          let beepKind;
           if (state.phase === 'work') {
             if (state.round >= TABATA_TOTAL_ROUNDS) {
+              // TabataEngine.kt: final round ends without a rest (Long beep + Tabata complete!)
+              // Loops back into Round 1 Work so the landing-page demo stays alive.
               state.round = 1;
+              state.phase = 'work';
+              state.remainingMs = WORK_DURATION_MS;
+              state.lastDisplayedSecond = Math.ceil(WORK_DURATION_MS / 1000);
+              cueSpec = { cueKey: 'widget.coach.tabataComplete', cueParams: undefined };
+              beepKind = 'long';
+            } else {
+              state.phase = 'rest';
+              state.remainingMs = REST_DURATION_MS;
+              state.lastDisplayedSecond = Math.ceil(REST_DURATION_MS / 1000);
+              cueSpec = pickRestCue(state.restCueIdx);
+              state.restCueIdx += 1;
+              beepKind = 'double';
             }
-            state.phase = 'rest';
-            state.remainingMs = REST_DURATION_MS;
-            state.lastDisplayedSecond = Math.ceil(REST_DURATION_MS / 1000);
-            cueSpec = pickRestCue(state.restCueIdx);
-            state.restCueIdx += 1;
           } else {
             state.round = state.round >= TABATA_TOTAL_ROUNDS ? 1 : state.round + 1;
             state.phase = 'work';
@@ -1563,23 +1628,44 @@
             state.lastDisplayedSecond = Math.ceil(WORK_DURATION_MS / 1000);
             cueSpec = pickWorkCue(state.round, state.workCueIdx);
             state.workCueIdx += 1;
+            beepKind = 'long';
           }
 
           showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
           if (soundEnabled) {
-            playCueSequence(state.phase === 'rest' ? 'double' : 'long', cueSpec);
+            playCueSequence(beepKind, cueSpec);
           }
           render();
         }
       } else {
         const currentSecond = Math.ceil(state.remainingMs / 1000);
-        if (currentSecond !== state.lastDisplayedSecond) {
+        // Strictly monotonic check + >250ms buffer from 00:00 prevents a late background-tab
+        // countdown tick from colliding with an imminent phase-switch beep.
+        if (currentSecond < state.lastDisplayedSecond) {
           state.lastDisplayedSecond = currentSecond;
-          if (currentSecond >= 1 && currentSecond <= FINAL_COUNTDOWN_SECONDS) {
-            const digitPhrase = String(currentSecond);
-            showCue(digitPhrase, { signalKind: soundEnabled ? 'short' : null });
-            if (soundEnabled) {
-              playCueSequence('short', digitPhrase);
+          if (state.remainingMs > 250) {
+            const countdownWindow =
+              state.mode === 'emom'
+                ? EMOM_FINAL_COUNTDOWN_SECONDS
+                : TABATA_FINAL_COUNTDOWN_SECONDS;
+
+            if (currentSecond >= 1 && currentSecond <= countdownWindow) {
+              const digitPhrase = String(currentSecond);
+              showCue(digitPhrase, { signalKind: soundEnabled ? 'short' : null });
+              if (soundEnabled) {
+                playCueSequence('short', digitPhrase);
+              }
+            } else if (
+              state.mode === 'emom' &&
+              currentSecond === EMOM_HALFWAY_REMAINING_SECOND
+            ) {
+              // EmomEngine.kt: mid-round halfway cue at 00:30 with Short (120 ms) beep
+              const halfwayCue = pickEmomHalfwayCue(state.emomHalfwayCueIdx);
+              state.emomHalfwayCueIdx += 1;
+              showCue(halfwayCue, { signalKind: soundEnabled ? 'short' : null });
+              if (soundEnabled) {
+                playCueSequence('short', halfwayCue);
+              }
             }
           }
         }
