@@ -50,6 +50,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -89,12 +90,27 @@ button {
   cursor: pointer;
 }
 
+a,
+button,
+summary,
+[role="button"],
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 [hidden] {
   display: none !important;
 }
 
 section[id] {
   scroll-margin-top: 86px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 :focus-visible {
@@ -207,13 +223,18 @@ section[id] {
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
   border: 1px solid transparent;
 }
 
 .nav-links a:hover {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-links a:active {
+  background: rgba(255, 255, 255, 0.09);
+  transform: scale(0.97);
 }
 
 .nav-links a.is-active,
@@ -233,6 +254,13 @@ section[id] {
   background: var(--surface-card);
   border: 1px solid var(--border-neutral);
   color: var(--text-primary);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-toggle:active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-lime);
+  transform: scale(0.94);
 }
 
 .nav-toggle svg {
@@ -291,6 +319,11 @@ section[id] {
   box-shadow: 0 0 18px rgba(198, 255, 0, 0.2);
 }
 
+.nav-cta.is-visible:active {
+  background: rgba(198, 255, 0, 0.24);
+  transform: translateY(0) scale(0.95);
+}
+
 .nav-cta svg {
   width: 12px;
   height: 12px;
@@ -331,11 +364,16 @@ section[id] {
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .lang-switch__btn:hover {
   color: var(--text-primary);
+}
+
+.lang-switch__btn:active {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .lang-switch__btn.is-active {
@@ -343,6 +381,10 @@ section[id] {
   background: var(--fill-lime);
   border-color: var(--border-lime);
   box-shadow: 0 0 14px rgba(198, 255, 0, 0.18);
+}
+
+.lang-switch__btn.is-active:active {
+  background: rgba(198, 255, 0, 0.2);
 }
 
 /* ==========================================================================
@@ -569,6 +611,10 @@ main {
   flex-shrink: 0;
 }
 
+.btn:active {
+  transform: scale(0.98);
+}
+
 .btn--primary {
   background: var(--neon-lime);
   color: #0B0E10;
@@ -582,7 +628,8 @@ main {
 }
 
 .btn--primary:active {
-  transform: translateY(0);
+  transform: scale(0.98);
+  opacity: 0.92;
 }
 
 .btn--secondary {
@@ -596,6 +643,12 @@ main {
   transform: translateY(-2px);
   border-color: var(--border-lime);
   background: rgba(28, 34, 39, 0.92);
+}
+
+.btn--secondary:active {
+  transform: scale(0.98);
+  border-color: var(--border-lime);
+  background: rgba(28, 34, 39, 0.96);
 }
 
 .hero__trust {
@@ -685,11 +738,16 @@ main {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
 }
 
 .demo-tabs__btn:hover {
   color: var(--text-primary);
+}
+
+.demo-tabs__btn:active {
+  transform: scale(0.96);
+  opacity: 0.88;
 }
 
 .demo-tabs__btn.is-active {
@@ -887,6 +945,13 @@ main {
   transform: scale(1.04);
 }
 
+.now-playing__skip:active {
+  transform: scale(0.93);
+  color: var(--neon-lime);
+  border-color: var(--border-lime);
+  background: var(--fill-lime);
+}
+
 .now-playing__skip svg {
   width: 16px;
   height: 16px;
@@ -940,12 +1005,17 @@ main {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
 }
 
 .sound-toggle:hover {
   color: var(--text-primary);
   border-color: rgba(245, 245, 247, 0.35);
+}
+
+.sound-toggle:active {
+  transform: scale(0.95);
+  opacity: 0.88;
 }
 
 .sound-toggle.is-on {
@@ -1055,6 +1125,11 @@ main {
 
 .phase-switch__btn:hover {
   color: var(--text-primary);
+}
+
+.phase-switch__btn:active {
+  transform: scale(0.96);
+  opacity: 0.88;
 }
 
 .phase-switch__btn[data-target="work"].is-active {
@@ -1199,6 +1274,11 @@ main {
   border-color: rgba(245, 245, 247, 0.35);
 }
 
+.ctrl-btn:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
 .ctrl-btn--accent {
   background: var(--widget-accent);
   border-color: var(--widget-accent);
@@ -1260,7 +1340,19 @@ main {
   background: linear-gradient(160deg, #1E2429 0%, #0A0C0E 55%, #15191D 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.shot-frame:focus,
+.shot-frame:focus-visible {
+  outline: none;
+}
+
+.shot-frame:active {
+  outline: none;
+  transform: scale(0.985);
 }
 
 .shot-frame:hover {
@@ -1417,10 +1509,18 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .lightbox__close:hover {
+  border-color: var(--border-lime);
+  color: var(--neon-lime);
+  background: var(--fill-lime);
+}
+
+.lightbox__close:active,
+.lightbox__nav:active {
+  transform: scale(0.93);
   border-color: var(--border-lime);
   color: var(--neon-lime);
   background: var(--fill-lime);
@@ -1443,7 +1543,7 @@ main {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .lightbox__nav:hover {
@@ -1719,12 +1819,18 @@ main {
   justify-content: space-between;
   gap: 16px;
   padding: 19px 22px;
+  border-radius: 14px;
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--text-primary);
   cursor: pointer;
   list-style: none;
   user-select: none;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.faq-item__summary:active {
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .faq-item__summary::-webkit-details-marker {
@@ -2298,6 +2404,12 @@ main {
 
 .footer-links a:hover {
   color: var(--neon-lime);
+}
+
+.brand:active,
+.footer-links a:active,
+.legal-link:active {
+  opacity: 0.75;
 }
 
 /* ==========================================================================

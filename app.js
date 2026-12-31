@@ -385,16 +385,29 @@
   const DEMO_COUNTDOWN_DIGITS = ['3', '2', '1'];
 
   /* ------------------------------------------------------------------------
-     Pure Web Audio API Engine (Workout Beat + Live Ducking + Precision Beeps)
+     Pure Web Audio API Engine (Workout Beat + Live Ducking + Original App Beeps)
+     Beep synthesis mirrors app/.../speech/BeepToneGenerator.kt 1:1 and
+     Tabata rest double-beep mirrors TimerForegroundService.kt.
      ------------------------------------------------------------------------ */
   const MUSIC_GAIN_NORMAL = 0.36;
   const MUSIC_GAIN_DUCKED = 0.072; // ~20% of normal volume
+
+  const BEEP_SAMPLE_RATE = 44_100;
+  const BEEP_FREQUENCY_HZ = 880.0;
+  const BEEP_SHORT_DURATION_MS = 120;
+  const BEEP_LONG_DURATION_MS = 480;
+  const BEEP_FADE_MS = 10;
+  const BEEP_PEAK_AMPLITUDE = 0.48;
+  const TABATA_REST_DOUBLE_BEEP_GAP_MS = 220;
 
   let audioCtx = null;
   let masterCompressor = null;
   let musicGain = null;
   let cueGain = null;
   let noiseBuffer = null;
+  let shortBeepBuffer = null;
+  let longBeepBuffer = null;
+  let activeBeepSources = [];
 
   let soundEnabled = false;
   let beatSchedulerId = null;
@@ -406,6 +419,33 @@
   let duckRestoreTimeoutId = null;
   let skipBadgeTimeoutId = null;
   let isMusicDucked = false;
+
+  /**
+   * Generates a mono PCM AudioBuffer identical to BeepToneGenerator.kt:
+   * 44.1 kHz pure 880 Hz sine wave, 10 ms linear fade-in/out, 0.48 peak amplitude.
+   */
+  function createAndroidBeepBuffer(ctx, durationMs) {
+    const sampleCount = Math.max(2, Math.floor((BEEP_SAMPLE_RATE * durationMs) / 1000));
+    const fadeSamples = Math.max(1, Math.floor((BEEP_SAMPLE_RATE * BEEP_FADE_MS) / 1000));
+    const buffer = ctx.createBuffer(1, sampleCount, BEEP_SAMPLE_RATE);
+    const channel = buffer.getChannelData(0);
+
+    for (let i = 0; i < sampleCount; i += 1) {
+      const timeSeconds = i / BEEP_SAMPLE_RATE;
+      const sine = Math.sin(2.0 * Math.PI * BEEP_FREQUENCY_HZ * timeSeconds);
+      let envelope = 1.0;
+      if (i < fadeSamples) {
+        envelope = i / fadeSamples;
+      } else if (i >= sampleCount - fadeSamples) {
+        envelope = (sampleCount - 1 - i) / fadeSamples;
+      }
+      if (envelope < 0) envelope = 0;
+      else if (envelope > 1) envelope = 1;
+      channel[i] = sine * envelope * BEEP_PEAK_AMPLITUDE;
+    }
+
+    return buffer;
+  }
 
   function ensureAudioEngine() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -426,9 +466,14 @@
       musicGain.gain.setValueAtTime(MUSIC_GAIN_NORMAL, audioCtx.currentTime);
       musicGain.connect(masterCompressor);
 
+      // Direct unity-gain path to destination so the 0.48-amplitude sine beeps
+      // play uncolored, matching Android SoundPool playback at volume 1.0f.
       cueGain = audioCtx.createGain();
-      cueGain.gain.setValueAtTime(0.56, audioCtx.currentTime);
-      cueGain.connect(masterCompressor);
+      cueGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+      cueGain.connect(audioCtx.destination);
+
+      shortBeepBuffer = createAndroidBeepBuffer(audioCtx, BEEP_SHORT_DURATION_MS);
+      longBeepBuffer = createAndroidBeepBuffer(audioCtx, BEEP_LONG_DURATION_MS);
 
       // Shared white-noise buffer for hi-hat & clap synthesis
       const bufferLen = Math.floor(audioCtx.sampleRate * 0.25);
@@ -656,66 +701,70 @@
     return token;
   }
 
-  /* Crisp Precision Beeps synthesized via Web Audio API (no external MP3s) */
-  function playWebAudioBeep(kind, options = {}) {
+  function stopActiveBeeps() {
+    if (activeBeepSources.length === 0) {
+      return;
+    }
+    const sources = activeBeepSources;
+    activeBeepSources = [];
+    sources.forEach((src) => {
+      try {
+        src.stop();
+        src.disconnect();
+      } catch (_err) {
+        // Ignore already-stopped sources
+      }
+    });
+  }
+
+  function scheduleBeepBuffer(ctx, buffer, startTime) {
+    if (!buffer || !cueGain) {
+      return;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(cueGain);
+    activeBeepSources.push(src);
+    src.onended = () => {
+      const idx = activeBeepSources.indexOf(src);
+      if (idx !== -1) {
+        activeBeepSources.splice(idx, 1);
+      }
+      try {
+        src.disconnect();
+      } catch (_err) {
+        // Ignore disconnect errors
+      }
+    };
+    src.start(startTime);
+  }
+
+  /* Original Android App Beeps (BeepToneGenerator.kt: 880 Hz sine, 120 ms / 480 ms, 10 ms linear fade, 0.48 peak) */
+  function playWebAudioBeep(kind) {
     if (!soundEnabled) {
       return;
     }
     const ctx = ensureAudioEngine();
-    if (!ctx || !cueGain) {
+    if (!ctx || !cueGain || !shortBeepBuffer || !longBeepBuffer) {
       return;
     }
+    stopActiveBeeps();
     const now = ctx.currentTime + 0.005;
 
-    if (kind === 'chime') {
-      // Clean 2-note fallback cue when speech synthesis isn't available
-      [880, 1174.66].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const start = now + i * 0.14;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(0.42, start + 0.008);
-        gain.gain.setValueAtTime(0.42, start + 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
-        osc.connect(gain);
-        gain.connect(cueGain);
-        osc.start(start);
-        osc.stop(start + 0.16);
-      });
+    if (kind === 'double' || kind === 'chime') {
+      // Tabata rest cue (TimerForegroundService.playTabataRestDoubleBeep):
+      // two 120 ms short beeps with a 220 ms start-to-start gap.
+      scheduleBeepBuffer(ctx, shortBeepBuffer, now);
+      scheduleBeepBuffer(ctx, shortBeepBuffer, now + TABATA_REST_DOUBLE_BEEP_GAP_MS / 1000);
       return;
     }
 
-    const duration = kind === 'long' ? 0.34 : 0.11;
-    const baseFreq = options.freq || (kind === 'long' ? 880 : 880);
+    if (kind === 'long') {
+      scheduleBeepBuffer(ctx, longBeepBuffer, now);
+      return;
+    }
 
-    const osc = ctx.createOscillator();
-    const overtone = ctx.createOscillator();
-    const overtoneGain = ctx.createGain();
-    const env = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(baseFreq, now);
-
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(baseFreq * 2, now);
-    overtoneGain.gain.setValueAtTime(0.08, now);
-
-    env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.62, now + 0.006);
-    env.gain.setValueAtTime(0.58, now + duration - 0.02);
-    env.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    osc.connect(env);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(env);
-    env.connect(cueGain);
-
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + duration + 0.015);
-    overtone.stop(now + duration + 0.015);
+    scheduleBeepBuffer(ctx, shortBeepBuffer, now);
   }
 
   /* ------------------------------------------------------------------------
@@ -1160,12 +1209,13 @@
     if (!soundEnabled) {
       return;
     }
-    const { freq, onAfterCue } = options;
+    const { onAfterCue } = options;
     const phrase = resolveCuePhrase(cueSpec);
-    const holdMs = kind === 'long' ? 2400 : 850;
+    const holdMs = kind === 'short' ? 850 : 2400;
+    const speechDelayMs = kind === 'long' ? 420 : kind === 'double' ? 340 : 120;
     const token = duckMusic(holdMs);
-    playWebAudioBeep(kind, { freq });
-    speakPhraseWithDucking(phrase, kind === 'long' ? 350 : 120, token, onAfterCue);
+    playWebAudioBeep(kind);
+    speakPhraseWithDucking(phrase, speechDelayMs, token, onAfterCue);
   }
 
   function triggerEmomRoundSwitch(options = {}) {
@@ -1190,12 +1240,12 @@
     showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
 
     if (soundEnabled) {
-      playCueSequence('long', cueSpec, { freq: 987.77 });
-      // Immediately switch to a fresh beat pattern right after the round beep + start of callout
+      playCueSequence('long', cueSpec);
+      // Matches Android EMOM_LONG_BEEP_FOCUS_RELEASE_MILLIS (650 ms)
       pendingSkipTimeoutId = window.setTimeout(() => {
         pendingSkipTimeoutId = null;
         skipToNextTrack();
-      }, 620);
+      }, 650);
     } else {
       skipToNextTrack();
     }
@@ -1226,6 +1276,7 @@
       startWorkoutBeat();
     } else {
       cancelSpeech();
+      stopActiveBeeps();
       stopWorkoutBeat();
       if (equalizer) {
         equalizer.classList.remove('is-speaking');
@@ -1243,6 +1294,7 @@
       pendingSkipTimeoutId = null;
     }
     cancelSpeech();
+    stopActiveBeeps();
 
     state.mode = nextMode;
     state.phase = 'work';
@@ -1363,7 +1415,7 @@
     if (triggerAudio) {
       setSoundEnabled(true);
       showCue(cueSpec, { signalKind: 'long' });
-      playCueSequence('long', cueSpec, { freq: nextPhase === 'rest' ? 660 : 880 });
+      playCueSequence(nextPhase === 'rest' ? 'double' : 'long', cueSpec);
     } else {
       showCue(cueSpec, { signalKind: null });
     }
@@ -1415,6 +1467,7 @@
       state.lastTick = performance.now();
       if (!state.running) {
         cancelSpeech();
+        stopActiveBeeps();
       }
       showStatusCue(state.running ? 'widget.cueRunning' : 'widget.cuePaused');
       render();
@@ -1451,9 +1504,8 @@
         }
       }
 
-      playCueSequence(kind, cueSpec, {
-        freq: kind === 'long' && state.phase === 'rest' ? 660 : 880,
-      });
+      const beepKind = kind === 'long' && state.phase === 'rest' ? 'double' : kind;
+      playCueSequence(beepKind, cueSpec);
       showCue(cueSpec, { signalKind: kind });
       render();
     });
@@ -1462,6 +1514,7 @@
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       cancelSpeech();
+      stopActiveBeeps();
       state.remainingMs = currentIntervalDurationMs();
       state.lastDisplayedSecond = Math.ceil(state.remainingMs / 1000);
       state.lastTick = performance.now();
@@ -1514,9 +1567,7 @@
 
           showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
           if (soundEnabled) {
-            playCueSequence('long', cueSpec, {
-              freq: state.phase === 'rest' ? 660 : 880,
-            });
+            playCueSequence(state.phase === 'rest' ? 'double' : 'long', cueSpec);
           }
           render();
         }
