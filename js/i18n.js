@@ -12,9 +12,9 @@
   const TRANSLATIONS = {
     en: {
       // Page metadata
-      'meta.home.title': 'Audio Timer — Train by Ear. Never Watch the Clock Again.',
+      'meta.home.title': 'Audio Timer — Train Hands-Free. Stay Fully Focused on Your Workout',
       'meta.home.description':
-        'Hands-free HIIT, EMOM, Tabata, and interval timer for Android. Clear voice cues, crisp beeps, automatic music ducking, EMOM & Tabata track skip, 100% offline — one-time Pro unlock, no subscription.',
+        'Hands-free HIIT, EMOM, Tabata, and interval timer for Android. Clear voice cues, crisp beeps, automatic music ducking, automatic track skip, 100% offline — one-time Pro unlock, no subscription.',
       'meta.privacy.title': 'Privacy Policy — Audio Timer',
       'meta.privacy.description':
         'Privacy Policy and GDPR notice for the Audio Timer Android app: local device storage, Google AdMob banner ads, Google UMP SDK consent management, and Google Play Billing.',
@@ -39,9 +39,9 @@
 
       // Hero section
       'hero.badge': 'HANDS-FREE WORKOUT TIMER FOR ANDROID',
-      'hero.title': 'Train by Ear. Never Watch the Clock Again.',
+      'hero.title': 'Train Hands-Free. Stay Fully Focused on Your Workout',
       'hero.subtitle':
-        'Put your phone on the floor or in your pocket and stay locked in on every rep. Audio Timer calls out every round, rest, and final countdown right over your music — smoothly lowering the volume when it speaks, and even skipping to a fresh track on every new EMOM round or Tabata block.',
+        'Just set your phone within view and stay locked in on every rep. Audio Timer calls out every round, rest, and final countdown right over your music — smoothly lowering the volume when it speaks, and automatically skipping to the next track in any workout if you want.',
       'store.comingSoon': 'Coming soon to Google Play',
       'hero.ctaSecondary': 'Explore Timer Modes',
       'hero.trustAria': 'App highlights',
@@ -53,15 +53,15 @@
       'widget.aria': 'Interactive Audio Timer live preview',
       'widget.tabGroupAria': 'Switch live demo mode',
       'widget.tabTabata': 'Tabata (20/10)',
-      'widget.tabEmom': 'EMOM + Music Skip',
+      'widget.tabEmom': 'EMOM + Track Skip',
       'widget.titleTabata': 'Tabata · Live Demo',
       'widget.subtitleTabata': '20s Work · 10s Rest · 8 Rounds',
-      'widget.titleEmom': 'EMOM · Auto Music Skip',
+      'widget.titleEmom': 'EMOM · Auto Track Skip',
       'widget.subtitleEmom': '01:00 Rounds · Next Track at 00:00',
       'widget.phaseGroupAria': 'Switch workout phase',
       'widget.phaseWorkBtn': 'Work · 20s',
       'widget.phaseRestBtn': 'Rest · 10s',
-      'widget.emomPillLabel': 'Auto Music Skip: ON',
+      'widget.emomPillLabel': 'Auto Track Skip: ON',
       'widget.emomPillSub': 'Skips track on 00:00',
       'widget.labelWork': 'WORK · Round {round} / {total}',
       'widget.labelRest': 'REST · Round {round} / {total}',
@@ -114,11 +114,11 @@
 
       // Screenshot gallery
       'gallery.kicker': 'INSIDE THE APP',
-      'gallery.heading': 'Built for readability from two meters away',
-      'gallery.cap1': 'Clean OLED dark home — all five timer modes one tap away',
-      'gallery.cap2': 'EMOM in action with Now Playing bar and Auto Music Skip',
-      'gallery.cap3': 'Tabata with instant work/rest color shifts and track skip',
-      'gallery.cap4': 'Custom Intervals editor with circuits, rests, and intro countdown',
+      'gallery.heading': 'Effortless readability meets clear audio cues.',
+      'gallery.cap1': 'Everything within reach — all five modes one tap away.',
+      'gallery.cap2': 'EMOM in action — stay fully focused with automatic track skip.',
+      'gallery.cap3': 'Tabata with clear work/rest color shifts — plus automatic track skip.',
+      'gallery.cap4': 'Custom Intervals — your workout, your way, with freely combinable circuits, rests, and intro countdown.',
       'gallery.zoomAria': 'Enlarge screenshot',
       'gallery.swipeHint': 'Swipe to browse screenshots · Tap any screen to zoom',
       'lightbox.closeAria': 'Close preview',
@@ -129,46 +129,46 @@
       'modes.kicker': 'TIMER MODES',
       'modes.heading': 'Five precision modes built for real training',
       'modes.lead':
-        'From simple rest timers between heavy sets to all-out Tabata blocks, EMOMs, and custom circuits — every mode lets you combine voice coaching, beeps, and vibration exactly the way you train.',
+        'Five precision modes for every workout. Whether rest timers, stopwatch, Tabata, EMOM, or custom intervals — combine voice, beeps, and vibration to match your routine.',
       'modes.countdown.badge': 'Free',
       'modes.countdown.title': 'Countdown',
       'modes.countdown.desc':
-        'Set exact durations up to 99 hours with a customizable get-ready delay. Choose which cues fire at every minute and during the final 10 seconds — voice, beep, vibration, or any mix of the three.',
+        'Down-to-the-second timers up to 99 hours with a customizable start delay. Freely combine voice, beeps, or vibration — for full control right down to the final second.',
       'modes.countdown.tag1': 'Rest Timers',
       'modes.countdown.tag2': 'Start Delay',
       'modes.countdown.tag3': 'Presets',
       'modes.stopwatch.badge': 'Free',
       'modes.stopwatch.title': 'Stopwatch',
       'modes.stopwatch.desc':
-        'Track splits down to 10ms with instant highlights for your fastest and slowest laps. Spoken interval and minute callouts keep you paced without ever breaking form to check your screen.',
+        'Track laps to 10-millisecond precision and spot your fastest and slowest splits instantly. Spoken callouts keep you locked into your rhythm, completely screen-free.',
       'modes.stopwatch.tag1': 'Calisthenics & Holds',
       'modes.stopwatch.tag2': '10ms Lap Splits',
       'modes.stopwatch.tag3': 'Spoken Pacing',
       'modes.tabata.badge': 'PRO',
       'modes.tabata.title': 'Tabata',
       'modes.tabata.desc':
-        'Built for all-out 20/10 efforts and multi-Tabata blocks with set breaks. High-contrast work/rest colors, unmistakable audio signals, and optional Auto Music Skip keep your intensity high when fatigue kicks in.',
+        'Your partner for intense 20/10 intervals and multi-Tabata blocks including set breaks. High-contrast colors, crystal-clear audio cues, and automatic track skip keep you locked in — for maximum intensity.',
       'modes.tabata.tag1': 'HIIT & Conditioning',
       'modes.tabata.tag2': 'Multi-Tabata',
-      'modes.tabata.tag3': 'Auto Music Skip',
+      'modes.tabata.tag3': 'Auto Track Skip',
       'modes.emom.badge': 'PRO',
       'modes.emom.title': 'EMOM',
       'modes.emom.desc':
-        'Stay locked into every minute with a 10-second spoken intro, halfway alerts, and final-second countdowns. Turn on Auto Music Skip to drop into a fresh song from your playlist at the start of every round.',
+        'Stay on beat every minute — with halfway callouts, a final countdown, and automatic track skip timed right to your rhythm.',
       'modes.emom.tag1': 'Every Minute on the Minute',
-      'modes.emom.tag2': 'Auto Music Skip',
+      'modes.emom.tag2': 'Auto Track Skip',
       'modes.emom.tag3': 'Halfway Alerts',
       'modes.custom.badge': 'PRO',
       'modes.custom.title': 'Custom Intervals',
       'modes.custom.desc':
-        'Build your own sequences of work phases, circuits, and rest periods — with custom spoken step labels so you always know which exercise comes next.',
+        'Your workout, your way — freely combine circuits, rest periods, and intro countdowns for your own custom flow.',
       'modes.custom.tag1': 'Custom Phases',
       'modes.custom.tag2': 'Spoken Step Labels',
       'modes.custom.tag3': 'Reusable Templates',
 
       // Real training scenarios ("In Practice")
       'practice.kicker': 'IN PRACTICE',
-      'practice.heading': 'How Audio Timer fits your session',
+      'practice.heading': 'How your workout with Audio Timer could look',
       'practice.s1.title': '10-Minute Push-Up EMOM',
       'practice.s1.desc':
         'Phone rests beside the mat. Every minute on the minute you hear 3–2–1, the round callout, and a fresh song kicks in automatically.',
@@ -177,7 +177,7 @@
         '90-second countdown, phone stays in your pocket. A short alert at 00:10 and crisp 3–2–1 ticks bring you right back to the bar.',
       'practice.s3.title': 'All-Out Tabata Finisher',
       'practice.s3.desc':
-        'Even without headphones, instant full-screen color shifts and distinct phase tones tell you Work vs. Rest from across the room.',
+        'Your phone sits clearly in view while the beat plays through your headphones. Instant, unmistakable color shifts let you see work vs. rest even from a distance.',
 
       // Features section ("Why Audio Timer")
       'features.kicker': 'WHY AUDIO TIMER',
@@ -186,10 +186,10 @@
         'No bloated fitness social feed, no login wall, no fiddling with your phone mid-set — just exact cues delivered at the exact second.',
       'features.tts.title': 'Your Music Stays in Charge',
       'features.tts.desc':
-        'Clear voice coaching (including Energetic Mode) briefly lowers your volume in Spotify, Amazon Music, or YouTube Music while speaking, then restores it smoothly — plus optional automatic track skip in EMOM and Tabata.',
+        'Clear voice cues (including Energetic Mode) briefly lower your volume in Spotify, Amazon Music, or YouTube Music while speaking, then restore it seamlessly — with optional automatic track skip for every training mode.',
       'features.signals.title': 'Audio You Can Feel Without Looking',
       'features.signals.desc':
-        'Short countdown ticks for the final seconds, a clear longer tone for phase switches, spoken coaching, and crisp haptic pulses — freely combinable per cue so it works in a loud gym, outdoors, or on silent.',
+        'Cues you can both feel and hear. Subtle ticks for the countdown, clear tones for phase changes — freely combinable for a loud gym or silent training.',
       'features.background.title': 'Rock-Solid on Your Lock Screen',
       'features.background.desc':
         'No missed cues when your screen turns off. Audio Timer keeps running reliably in the background with quick pause and stop controls right on your lock screen and in your notification bar.',
@@ -220,7 +220,7 @@
       'pricing.pro.title': 'Pro',
       'pricing.pro.badge': 'One-Time Purchase',
       'pricing.pro.item1': 'Everything in Free, completely ad-free',
-      'pricing.pro.item2': 'Unlocks Tabata & EMOM (with Auto Music Skip) plus Custom Intervals',
+      'pricing.pro.item2': 'Unlocks Tabata, EMOM & Custom Intervals — plus automatic track skip',
       'pricing.pro.item3': 'Pay once via Google Play — keep it forever',
 
       // FAQ section
@@ -228,14 +228,14 @@
       'faq.heading': 'Common questions',
       'faq.q1': 'Does it work with Spotify, Amazon Music, and YouTube Music?',
       'faq.a1':
-        "Yes. Audio Timer uses Android's native audio focus and media controls, so it ducks volume cleanly and skips tracks across major music players without needing any login or account linking.",
+        "Yes. Audio Timer uses Android's native audio focus and media controls, so it ducks volume cleanly and automatically skips tracks in any training mode across major music players without needing any login or account linking.",
       'faq.q2': 'Will the timer keep running reliably when my screen is locked?',
       'faq.a2':
         'Yes. Active sessions keep running reliably in the background with quick controls on your lock screen and in your notification bar. Settings also include a short battery-optimization guide for strict Android manufacturers.',
       'faq.q3': 'Is Pro really a one-time purchase?',
       'faq.a3':
         'Yes — pay once via Google Play, no recurring fees. If you switch phones or reinstall the app with the same Google account, your Pro unlock restores automatically.',
-      'faq.q4': 'Why does Auto Music Skip ask for Notification Access?',
+      'faq.q4': 'Why does Automatic Track Skip ask for Notification Access?',
       'faq.a4':
         'Android requires Notification Access so Audio Timer can send a local "Next Track" command to your active music player. This happens strictly on your device — no personal notifications or messages are ever read, stored, or transmitted.',
 
@@ -374,9 +374,9 @@
 
     de: {
       // Page metadata
-      'meta.home.title': 'Audio Timer — Trainiere nach Gehör, nicht nach dem Display.',
+      'meta.home.title': 'Audio Timer — Trainiere freihändig. Konzentrier dich voll auf dein Training',
       'meta.home.description':
-        'Freihändiger HIIT-, EMOM-, Tabata- und Intervall-Timer für Android. Klare Sprachansagen, präzise Beeps, automatisches Musik-Ducking, EMOM- & Tabata-Songwechsel, 100 % offline — Einmalkauf statt Abo.',
+        'Freihändiger HIIT-, EMOM-, Tabata- und Intervall-Timer für Android. Klare Sprachansagen, präzise Beeps, automatisches Musik-Ducking, automatischer Songwechsel, 100 % offline — Einmalkauf statt Abo.',
       'meta.privacy.title': 'Datenschutzerklärung — Audio Timer',
       'meta.privacy.description':
         'Datenschutzerklärung für die Android-App Audio Timer: lokale Speicherung auf dem Gerät, Bannerwerbung über Google AdMob, DSGVO-Einwilligungsverwaltung mit dem Google UMP SDK und In-App-Käufe über Google Play Billing.',
@@ -401,9 +401,9 @@
 
       // Hero section
       'hero.badge': 'FREIHÄNDIGER WORKOUT-TIMER FÜR ANDROID',
-      'hero.title': 'Trainiere nach Gehör. Nie wieder aufs Display schauen.',
+      'hero.title': 'Trainiere freihändig. Konzentrier dich voll auf dein Training',
       'hero.subtitle':
-        'Leg das Handy auf den Boden oder steck es in die Tasche und bleib voll im Satz. Audio Timer sagt dir jede Runde, Pause und die letzten Sekunden klar über deine Musik an — senkt die Lautstärke beim Sprechen sanft ab und springt im EMOM und Tabata auf Wunsch automatisch zum nächsten Song.',
+        'Stell dein Handy einfach ins Sichtfeld und bleib voll im Satz. Audio Timer sagt dir jede Runde, Pause und die letzten Sekunden klar über deine Musik an — senkt die Lautstärke beim Sprechen sanft ab und springt auf Wunsch in jedem Workout automatisch zum nächsten Song.',
       'store.comingSoon': 'Bald im Google Play Store verfügbar',
       'hero.ctaSecondary': 'Timer-Modi entdecken',
       'hero.trustAria': 'App-Highlights',
@@ -415,15 +415,15 @@
       'widget.aria': 'Interaktive Live-Vorschau des Audio Timer',
       'widget.tabGroupAria': 'Live-Demo-Modus wechseln',
       'widget.tabTabata': 'Tabata (20/10)',
-      'widget.tabEmom': 'EMOM + Music Skip',
+      'widget.tabEmom': 'EMOM + Songwechsel',
       'widget.titleTabata': 'Tabata · Live-Demo',
       'widget.subtitleTabata': '20s Belastung · 10s Pause · 8 Runden',
-      'widget.titleEmom': 'EMOM · Auto Music Skip',
+      'widget.titleEmom': 'EMOM · Automatischer Songwechsel',
       'widget.subtitleEmom': '01:00 Runden · Songwechsel bei 00:00',
       'widget.phaseGroupAria': 'Trainingsphase umschalten',
       'widget.phaseWorkBtn': 'Belastung · 20s',
       'widget.phaseRestBtn': 'Pause · 10s',
-      'widget.emomPillLabel': 'Auto Music Skip: EIN',
+      'widget.emomPillLabel': 'Automatischer Songwechsel: EIN',
       'widget.emomPillSub': 'Nächster Song bei 00:00',
       'widget.labelWork': 'WORK · Runde {round} / {total}',
       'widget.labelRest': 'PAUSE · Runde {round} / {total}',
@@ -455,7 +455,7 @@
       'widget.cueResetEmom': 'EMOM-Runde zurückgesetzt (01:00).',
       'widget.nowPlayingLabel': 'AKTUELLER TRACK',
       'widget.nowPlayingDucked': 'DUCKING · 20 %',
-      'widget.nowPlayingSkipped': 'AUTO SKIP',
+      'widget.nowPlayingSkipped': 'SONGWECHSEL',
       'widget.nowPlayingMuted': 'Audio EIN tippen für Live-Beat',
       'widget.nowPlayingPlaying': 'Live Web-Audio-Beat · {bpm} BPM',
       'widget.skipBtnAria': 'Zum nächsten Demo-Track springen',
@@ -475,12 +475,12 @@
       'widget.coach.emomFinal': 'Letzte Minute! Runde {round}, stark abschließen!',
 
       // Screenshot gallery
-      'gallery.kicker': 'EINBLICK IN DIE APP',
-      'gallery.heading': 'Selbst aus zwei Metern Entfernung sofort ablesbar',
-      'gallery.cap1': 'Aufgeräumter OLED-Dark-Start — alle fünf Modi mit einem Tipp bereit',
-      'gallery.cap2': 'EMOM im Einsatz mit aktuellem Track und automatischem Music Skip',
-      'gallery.cap3': 'Tabata mit klarem Farbwechsel für Belastung/Pause und Music Skip',
-      'gallery.cap4': 'Custom-Intervals-Editor mit Zirkeln, Pausen und Intro-Countdown',
+      'gallery.kicker': 'EINBLICKE IN DIE APP',
+      'gallery.heading': 'Perfekte Lesbarkeit trifft auf klare Audioansagen.',
+      'gallery.cap1': 'Alles griffbereit – alle fünf Modi mit einem Fingertipp.',
+      'gallery.cap2': 'EMOM im Einsatz – voller Fokus dank automatischem Songwechsel.',
+      'gallery.cap3': 'Tabata mit klarem Farbwechsel für Belastung und Pause – plus automatischem Songwechsel.',
+      'gallery.cap4': 'Custom Intervals – Dein Workout nach Maß, frei kombinierbare Zirkel, Pausen und Intro-Countdown.',
       'gallery.zoomAria': 'Screenshot vergrößern',
       'gallery.swipeHint': 'Wischen für weitere Screenshots · Tippen zum Vergrößern',
       'lightbox.closeAria': 'Vorschau schließen',
@@ -491,46 +491,46 @@
       'modes.kicker': 'TIMER-MODI',
       'modes.heading': 'Fünf präzise Modi für jedes Training',
       'modes.lead':
-        'Vom klassischen Satzpausen-Timer am Rack über 10-ms-Rundenzeiten bis zu Tabata, EMOM und eigenen Intervall-Zirkeln — in jedem Modus kombinierst du Stimme, Beep und Vibration genau so, wie du trainierst.',
+        'Fünf präzise Modi für jedes Training. Ob Satzpausen, Stoppuhr, Tabata, EMOM oder eigene Intervalle – du kombinierst Stimme, Piep und Vibration passend zu deiner Routine.',
       'modes.countdown.badge': 'Free',
       'modes.countdown.title': 'Countdown',
       'modes.countdown.desc':
-        'Sekundengenaue Zeiten bis 99 Stunden mit einstellbarer Startverzögerung. Bestimme selbst, welche Signale zu jeder Minute und in den letzten 10 Sekunden kommen — Sprache, Beep, Vibration oder jede Kombination daraus.',
+        'Sekundengenaue Timer bis zu 99 Stunden mit Startverzögerung. Bestimme frei, ob du Stimme, Piep oder Vibration kombinierst – für volle Kontrolle bis zur letzten Sekunde.',
       'modes.countdown.tag1': 'Satzpausen',
       'modes.countdown.tag2': 'Startverzögerung',
       'modes.countdown.tag3': 'Vorlagen',
       'modes.stopwatch.badge': 'Free',
       'modes.stopwatch.title': 'Stoppuhr',
       'modes.stopwatch.desc':
-        'Auf 10 ms genaue Rundenzeiten mit direkter Markierung der schnellsten und langsamsten Runde. Gesprochene Intervall- und Minutenansagen halten dich im Tempo, ohne dass du aus der Übung musst.',
+        'Erfasse Runden auf 10 Millisekunden genau und erkenne sofort deine schnellste und langsamste Runde. Dank Sprachansagen bleibst du voll im Rhythmus, ganz ohne Display.',
       'modes.stopwatch.tag1': 'Calisthenics & Holds',
       'modes.stopwatch.tag2': '10-ms-Runden',
       'modes.stopwatch.tag3': 'Tempo-Ansagen',
       'modes.tabata.badge': 'PRO',
       'modes.tabata.title': 'Tabata',
       'modes.tabata.desc':
-        'Gemacht für harte 20/10-Intervalle und Multi-Tabata-Blöcke mit Satzpausen. Kontrastreiche Farben für Belastung und Pause, glasklare Audiosignale und optionaler Auto Music Skip halten dich im Fokus, wenn es brennt.',
+        'Dein Partner für intensive 20/10-Intervalle und Multi-Tabata-Blöcke inklusive Satzpausen. Kontrastreiche Farben, glasklare Audioansagen und der automatische Songwechsel halten dich voll im Fokus – für maximale Intensität.',
       'modes.tabata.tag1': 'HIIT & Kondition',
       'modes.tabata.tag2': 'Multi-Tabata',
-      'modes.tabata.tag3': 'Auto Music Skip',
+      'modes.tabata.tag3': 'Automatischer Songwechsel',
       'modes.emom.badge': 'PRO',
       'modes.emom.title': 'EMOM',
       'modes.emom.desc':
-        'Bleib jede Minute exakt im Takt — mit 10-Sekunden-Intro, Halbzeit-Ansage und Schluss-Countdown. Mit dem optionalen Auto Music Skip startet zu jeder neuen Runde automatisch der nächste Song deiner Playlist.',
+        'Bleib jede Minute im Takt – mit Halbzeit-Ansage, Schluss-Countdown und automatischem Songwechsel, perfekt auf den Rhythmus abgestimmt.',
       'modes.emom.tag1': 'Every Minute on the Minute',
-      'modes.emom.tag2': 'Auto Music Skip',
+      'modes.emom.tag2': 'Automatischer Songwechsel',
       'modes.emom.tag3': 'Halbzeit-Signal',
       'modes.custom.badge': 'PRO',
       'modes.custom.title': 'Custom Intervals',
       'modes.custom.desc':
-        'Stelle eigene Phasen, Zirkel und Pausen zu wiederverwendbaren Workouts zusammen — inklusive eigener gesprochener Übungsnamen, damit du immer weißt, was als Nächstes dran ist.',
+        'Dein Workout nach Maß – kombiniere Zirkel, Pausen und Intro-Countdown frei für deinen individuellen Ablauf.',
       'modes.custom.tag1': 'Eigene Phasen',
       'modes.custom.tag2': 'Gesprochene Übungen',
       'modes.custom.tag3': 'Workout-Vorlagen',
 
       // Real training scenarios ("Aus der Praxis")
       'practice.kicker': 'AUS DER PRAXIS',
-      'practice.heading': 'So läuft dein Training mit Audio Timer ab',
+      'practice.heading': 'So könnte dein Training mit Audio Timer ablaufen',
       'practice.s1.title': '10-Minuten-Push-Up-EMOM',
       'practice.s1.desc':
         'Das Handy liegt neben der Matte. Zu jeder vollen Minute zählt die Stimme 3–2–1, kündigt die Runde an und springt direkt zum nächsten Song.',
@@ -539,7 +539,7 @@
         '90 Sekunden Countdown, das Handy bleibt in der Tasche. Ein kurzes Signal bei 00:10 und klare 3–2–1-Ticks holen dich pünktlich zurück an die Stange.',
       'practice.s3.title': 'Tabata-Finisher (8 × 20/10 s)',
       'practice.s3.desc':
-        'Selbst ohne Kopfhörer erkennst du aus zwei Metern Entfernung am klaren Farbwechsel und den Signaltönen sofort, ob Belastung oder Pause läuft.',
+        'Das Handy steht gut sichtbar bereit, der Beat läuft über Kopfhörer. Durch den klaren Farbwechsel erkennst du auch aus der Distanz, ob Belastung oder Pause läuft.',
 
       // Features section ("Warum Audio Timer")
       'features.kicker': 'WARUM AUDIO TIMER',
@@ -548,10 +548,10 @@
         'Kein überladener Fitness-Feed, kein Login-Zwang, kein Gefummel am Display — nur exakte Ansagen auf die Sekunde.',
       'features.tts.title': 'Deine Musik läuft einfach weiter',
       'features.tts.desc':
-        'Klare Sprachansagen (inkl. Energetic-Modus) regeln Spotify, Amazon Music oder YouTube Music für die Dauer der Ansage sanft herunter und danach nahtlos wieder hoch — auf Wunsch inklusive automatischem Songwechsel in EMOM und Tabata.',
+        'Klare Sprachansagen (inkl. Energetic-Modus) regeln Spotify, Amazon Music oder YouTube Music für die Dauer der Ansage sanft herunter und danach nahtlos wieder hoch – auf Wunsch inklusive automatischem Songwechsel für jeden Trainingsmodus.',
       'features.signals.title': 'Signale, die du auch ohne Blick aufs Handy erkennst',
       'features.signals.desc':
-        'Kurze Countdown-Ticks für die letzten Sekunden, ein klarer längerer Signalton für Phasenwechsel, Sprachcoaching und präzise Vibration — pro Signal frei kombinierbar für lautes Studio, Outdoor oder lautloses Training.',
+        'Signale, die du spürst und hörst. Feine Ticks für den Countdown, klare Töne für den Phasenwechsel – frei kombinierbar für lautes Studio oder lautloses Training.',
       'features.background.title': 'Zuverlässig auf dem Sperrbildschirm',
       'features.background.desc':
         'Kein verpasster Ton, wenn das Display ausgeht. Audio Timer läuft stabil im Hintergrund weiter und lässt sich direkt auf dem Sperrbildschirm sowie in der Benachrichtigungsleiste pausieren oder stoppen.',
@@ -582,7 +582,7 @@
       'pricing.pro.title': 'Pro',
       'pricing.pro.badge': 'Einmalkauf',
       'pricing.pro.item1': 'Alles aus Free — komplett werbefrei',
-      'pricing.pro.item2': 'Schaltet Tabata & EMOM (inkl. Auto Music Skip) sowie Custom Intervals frei',
+      'pricing.pro.item2': 'Schaltet Tabata, EMOM & Custom Intervals frei – inkl. automatischem Songwechsel',
       'pricing.pro.item3': 'Einmal über Google Play freischalten — dauerhaft behalten',
 
       // FAQ section
@@ -590,14 +590,14 @@
       'faq.heading': 'Gut zu wissen',
       'faq.q1': 'Funktioniert Audio Timer mit Spotify, Amazon Music und YouTube Music?',
       'faq.a1':
-        'Ja. Audio Timer nutzt die native Android-Audio- und Mediensteuerung. Deine Musik wird während Ansagen sanft abgesenkt und in EMOM und Tabata auf Wunsch zum nächsten Titel weitergeschaltet — ganz ohne Login oder Verknüpfung.',
+        'Ja. Audio Timer nutzt die native Android-Audio- und Mediensteuerung. Deine Musik wird während Ansagen sanft abgesenkt und per automatischem Songwechsel auf Wunsch in jedem Trainingsmodus zum nächsten Titel weitergeschaltet — ganz ohne Login oder Verknüpfung.',
       'faq.q2': 'Läuft der Timer zuverlässig weiter, wenn der Bildschirm gesperrt ist?',
       'faq.a2':
         'Ja. Laufende Workouts bleiben stabil im Hintergrund aktiv und lassen sich direkt auf dem Sperrbildschirm sowie in der Benachrichtigungsleiste steuern. In den Einstellungen findest du zudem einen kurzen Hinweis zur Akku-Optimierung.',
       'faq.q3': 'Ist Pro wirklich ein einmaliger Kauf?',
       'faq.a3':
         'Ja — einmal über Google Play freischalten, kein Abo und keine versteckten Folgekosten. Bei einem Gerätewechsel oder einer Neuinstallation mit demselben Google-Konto wird Pro automatisch wiederhergestellt.',
-      'faq.q4': 'Warum benötigt Auto Music Skip den Benachrichtigungszugriff?',
+      'faq.q4': 'Warum benötigt der automatische Songwechsel den Benachrichtigungszugriff?',
       'faq.a4':
         'Android verlangt diese Berechtigung, damit Audio Timer der aktiven Musik-App lokal den Befehl „Nächster Titel“ senden kann. Das passiert ausschließlich auf deinem Gerät — es werden weder private Nachrichten gelesen noch Daten übertragen.',
 
