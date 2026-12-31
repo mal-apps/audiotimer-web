@@ -13,6 +13,14 @@
     return '';
   }
 
+  function getActiveLang() {
+    const raw =
+      (window.AudioTimerI18n && typeof window.AudioTimerI18n.getLang === 'function'
+        ? window.AudioTimerI18n.getLang()
+        : document.documentElement.lang) || 'en';
+    return raw.toLowerCase().startsWith('de') ? 'de' : 'en';
+  }
+
   /* ------------------------------------------------------------------------
      Mobile Navigation Drawer
      ------------------------------------------------------------------------ */
@@ -34,6 +42,41 @@
   }
 
   /* ------------------------------------------------------------------------
+     Scroll-Revealed Top-Nav CTA Button
+     ------------------------------------------------------------------------ */
+  const navCtaBtn = document.getElementById('navCtaBtn');
+  const heroActions = document.getElementById('heroActions');
+
+  if (navCtaBtn && heroActions) {
+    const setNavCtaVisible = (visible) => {
+      navCtaBtn.classList.toggle('is-visible', visible);
+      navCtaBtn.setAttribute('aria-hidden', String(!visible));
+      navCtaBtn.setAttribute('tabindex', visible ? '0' : '-1');
+    };
+
+    if ('IntersectionObserver' in window) {
+      const ctaObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const passedHero = !entry.isIntersecting && entry.boundingClientRect.top < 120;
+            setNavCtaVisible(passedHero);
+          });
+        },
+        { threshold: 0, rootMargin: '-72px 0px 0px 0px' },
+      );
+      ctaObserver.observe(heroActions);
+    } else {
+      window.addEventListener(
+        'scroll',
+        () => {
+          setNavCtaVisible(window.scrollY > 420);
+        },
+        { passive: true },
+      );
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Official Google Play Badge Localization (DE / EN)
      ------------------------------------------------------------------------ */
   const PLAY_BADGE_ASSETS = {
@@ -52,15 +95,8 @@
     if (playBadgeImgs.length === 0) {
       return;
     }
-    const activeLang =
-      lang ||
-      (window.AudioTimerI18n && typeof window.AudioTimerI18n.getLang === 'function'
-        ? window.AudioTimerI18n.getLang()
-        : document.documentElement.lang) ||
-      'de';
-    const badge = activeLang.toLowerCase().startsWith('de')
-      ? PLAY_BADGE_ASSETS.de
-      : PLAY_BADGE_ASSETS.en;
+    const activeLang = (lang || getActiveLang()).toLowerCase().startsWith('de') ? 'de' : 'en';
+    const badge = PLAY_BADGE_ASSETS[activeLang];
 
     playBadgeImgs.forEach((img) => {
       if (img.getAttribute('src') !== badge.src) {
@@ -70,9 +106,139 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     Localized App Screenshot Gallery & Lightbox
+     ------------------------------------------------------------------------ */
+  const GALLERY_ITEMS = [
+    { file: '01_home.jpg', webp: '01_home.webp', capKey: 'gallery.cap1' },
+    { file: '02_emom.png', webp: '02_emom.webp', capKey: 'gallery.cap2' },
+    { file: '04_tabata.png', webp: '04_tabata.webp', capKey: 'gallery.cap3' },
+    { file: '05_custom.png', webp: '05_custom.webp', capKey: 'gallery.cap4' },
+  ];
+
+  const lightbox = document.getElementById('screenshotLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  let activeLightboxIndex = -1;
+  let lastFocusedBeforeLightbox = null;
+
+  function screenshotPath(lang, filename) {
+    const folder = lang === 'de' ? 'de' : 'en';
+    return `assets/screenshots/${folder}/${filename}`;
+  }
+
+  function syncScreenshots(lang) {
+    const activeLang = (lang || getActiveLang()).toLowerCase().startsWith('de') ? 'de' : 'en';
+
+    document.querySelectorAll('[data-shot-webp]').forEach((sourceEl) => {
+      const filename = sourceEl.getAttribute('data-shot-webp');
+      if (filename) {
+        sourceEl.setAttribute('srcset', screenshotPath(activeLang, filename));
+      }
+    });
+
+    document.querySelectorAll('[data-shot-img]').forEach((imgEl) => {
+      const filename = imgEl.getAttribute('data-shot-img');
+      const capKey = imgEl.getAttribute('data-shot-cap-key');
+      if (filename) {
+        imgEl.setAttribute('src', screenshotPath(activeLang, filename));
+      }
+      if (capKey) {
+        const altText = t(capKey);
+        if (altText) {
+          imgEl.setAttribute('alt', altText);
+        }
+      }
+    });
+
+    if (activeLightboxIndex >= 0 && lightbox && !lightbox.hidden) {
+      renderLightbox(activeLightboxIndex, activeLang);
+    }
+  }
+
+  function renderLightbox(index, lang) {
+    if (!lightbox || !lightboxImg || !lightboxCaption) {
+      return;
+    }
+    const total = GALLERY_ITEMS.length;
+    activeLightboxIndex = ((index % total) + total) % total;
+    const item = GALLERY_ITEMS[activeLightboxIndex];
+    const activeLang = (lang || getActiveLang()).toLowerCase().startsWith('de') ? 'de' : 'en';
+    const caption = t(item.capKey);
+
+    lightboxImg.setAttribute('src', screenshotPath(activeLang, item.file));
+    lightboxImg.setAttribute('alt', caption);
+    lightboxCaption.textContent = caption;
+  }
+
+  function openLightbox(index) {
+    if (!lightbox) {
+      return;
+    }
+    lastFocusedBeforeLightbox = document.activeElement;
+    renderLightbox(index);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    const closeBtn = lightbox.querySelector('.lightbox__close');
+    if (closeBtn) {
+      closeBtn.focus();
+    }
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) {
+      return;
+    }
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    activeLightboxIndex = -1;
+    if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function') {
+      lastFocusedBeforeLightbox.focus();
+    }
+  }
+
+  if (lightbox) {
+    document.querySelectorAll('[data-lightbox-index]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const idx = Number.parseInt(trigger.getAttribute('data-lightbox-index') || '0', 10);
+        openLightbox(Number.isNaN(idx) ? 0 : idx);
+      });
+    });
+
+    lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+      el.addEventListener('click', closeLightbox);
+    });
+
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener('click', () => renderLightbox(activeLightboxIndex - 1));
+    }
+
+    if (lightboxNext) {
+      lightboxNext.addEventListener('click', () => renderLightbox(activeLightboxIndex + 1));
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (lightbox.hidden) {
+        return;
+      }
+      if (event.key === 'Escape') {
+        closeLightbox();
+      } else if (event.key === 'ArrowLeft') {
+        renderLightbox(activeLightboxIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        renderLightbox(activeLightboxIndex + 1);
+      }
+    });
+  }
+
   syncPlayBadges();
+  syncScreenshots();
   window.addEventListener('audiotimer:langchange', (event) => {
-    syncPlayBadges(event && event.detail ? event.detail.lang : undefined);
+    const lang = event && event.detail ? event.detail.lang : undefined;
+    syncPlayBadges(lang);
+    syncScreenshots(lang);
   });
 
   /* ------------------------------------------------------------------------
@@ -90,7 +256,7 @@
             }
           });
         },
-        { threshold: 0.12, rootMargin: '0px 0px -24px 0px' },
+        { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
       );
       revealNodes.forEach((el) => observer.observe(el));
     } else {
@@ -99,13 +265,18 @@
   }
 
   /* ------------------------------------------------------------------------
-     Interactive Live Timer Widget (Hero Mockup)
+     Interactive Live Timer Widget (Pure Web Audio API Beat + Ducking + Skip)
      ------------------------------------------------------------------------ */
   const mockup = document.getElementById('liveTimerMockup');
   if (!mockup) {
     return;
   }
 
+  const demoTabs = mockup.querySelectorAll('[data-demo-tab]');
+  const modeTitleEl = document.getElementById('mockupModeTitle');
+  const modeSubtitleEl = document.getElementById('mockupModeSubtitle');
+  const tabataPhaseSwitch = document.getElementById('tabataPhaseSwitch');
+  const emomStatusStrip = document.getElementById('emomStatusStrip');
   const ringArc = document.getElementById('timerRingArc');
   const ringLabel = document.getElementById('timerPhaseLabel');
   const ringDigits = document.getElementById('timerDigits');
@@ -113,20 +284,33 @@
   const equalizer = document.getElementById('timerEqualizer');
   const soundBtn = document.getElementById('timerSoundBtn');
   const soundLabel = document.getElementById('timerSoundLabel');
+  const nowPlayingBar = document.getElementById('nowPlayingBar');
+  const nowPlayingBadge = document.getElementById('nowPlayingBadge');
+  const nowPlayingDuckPill = document.getElementById('nowPlayingDuckPill');
+  const nowPlayingTrack = document.getElementById('nowPlayingTrack');
+  const nowPlayingSub = document.getElementById('nowPlayingSub');
+  const nowPlayingSkipBtn = document.getElementById('nowPlayingSkipBtn');
   const cueBanner = document.getElementById('timerCueBanner');
   const cueText = document.getElementById('timerCueText');
   const phaseButtons = mockup.querySelectorAll('[data-phase-btn]');
   const toggleBtn = document.getElementById('timerToggleBtn');
   const toggleBtnLabel = document.getElementById('timerToggleLabel');
   const signalBtn = document.getElementById('timerSignalBtn');
+  const signalBtnLabel = document.getElementById('timerSignalLabel');
   const resetBtn = document.getElementById('timerResetBtn');
 
+  /* Timing constants */
   const WORK_DURATION_MS = 20_000;
   const REST_DURATION_MS = 10_000;
-  const TOTAL_ROUNDS = 8;
+  const TABATA_TOTAL_ROUNDS = 8;
+  const TABATA_TOTAL_WORKOUT_MS =
+    TABATA_TOTAL_ROUNDS * WORK_DURATION_MS + (TABATA_TOTAL_ROUNDS - 1) * REST_DURATION_MS;
+
+  const EMOM_ROUND_MS = 60_000;
+  const EMOM_TOTAL_ROUNDS = 10;
+  const EMOM_TOTAL_WORKOUT_MS = EMOM_TOTAL_ROUNDS * EMOM_ROUND_MS;
+
   const FINAL_COUNTDOWN_SECONDS = 5;
-  // 8 rounds of 20s work + 7 rests of 10s (last round finishes without rest) = 230s (03:50)
-  const TOTAL_WORKOUT_MS = TOTAL_ROUNDS * WORK_DURATION_MS + (TOTAL_ROUNDS - 1) * REST_DURATION_MS;
 
   const RADIUS = 108;
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -134,7 +318,51 @@
     ringArc.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
   }
 
-  /* Energetic Coaching Voice Mode phrases (bilingual via i18n) */
+  /* 4 Distinct Synthesized Workout Beat Tracks (Pure Web Audio API) */
+  const DEMO_TRACKS = [
+    {
+      name: 'Track 01 · Overdrive Pulse',
+      bpm: 126,
+      bassWave: 'sawtooth',
+      bassCutoff: 440,
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      hat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      bass: [82.41, 0, 82.41, 0, 98.0, 0, 110.0, 0, 82.41, 0, 73.42, 0, 98.0, 0, 110.0, 0],
+    },
+    {
+      name: 'Track 02 · Sprint Mode',
+      bpm: 138,
+      bassWave: 'square',
+      bassCutoff: 560,
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
+      hat: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      bass: [92.5, 0, 185.0, 92.5, 110.0, 0, 123.47, 0, 92.5, 0, 185.0, 0, 146.83, 0, 123.47, 110.0],
+    },
+    {
+      name: 'Track 03 · Iron Tempo',
+      bpm: 118,
+      bassWave: 'sawtooth',
+      bassCutoff: 370,
+      kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+      hat: [0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      bass: [73.42, 0, 0, 73.42, 87.31, 0, 98.0, 0, 73.42, 0, 65.41, 0, 87.31, 0, 73.42, 0],
+    },
+    {
+      name: 'Track 04 · Final Push',
+      bpm: 132,
+      bassWave: 'triangle',
+      bassCutoff: 640,
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat: [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      bass: [110.0, 0, 130.81, 0, 146.83, 0, 164.81, 0, 110.0, 0, 146.83, 0, 164.81, 146.83, 130.81, 0],
+    },
+  ];
+
+  /* Coaching phrases */
   const WORK_ROUND_CUE_KEYS = [
     'widget.coach.work1',
     'widget.coach.work2',
@@ -156,86 +384,343 @@
   ];
   const DEMO_COUNTDOWN_DIGITS = ['3', '2', '1'];
 
-  function getActiveLang() {
-    const raw =
-      (window.AudioTimerI18n && typeof window.AudioTimerI18n.getLang === 'function'
-        ? window.AudioTimerI18n.getLang()
-        : document.documentElement.lang) || 'en';
-    return raw.toLowerCase().startsWith('de') ? 'de' : 'en';
-  }
+  /* ------------------------------------------------------------------------
+     Pure Web Audio API Engine (Workout Beat + Live Ducking + Precision Beeps)
+     ------------------------------------------------------------------------ */
+  const MUSIC_GAIN_NORMAL = 0.36;
+  const MUSIC_GAIN_DUCKED = 0.072; // ~20% of normal volume
 
-  function pickWorkCue(round, index, options = {}) {
-    const { allowSpecial = true, demo = false } = options;
-    if (demo) {
-      return {
-        cueKey: DEMO_WORK_CUE_KEYS[index % DEMO_WORK_CUE_KEYS.length],
-        cueParams: { round },
-      };
+  let audioCtx = null;
+  let masterCompressor = null;
+  let musicGain = null;
+  let cueGain = null;
+  let noiseBuffer = null;
+
+  let soundEnabled = false;
+  let beatSchedulerId = null;
+  let nextStepTime = 0;
+  let currentStep = 0;
+  let currentTrackIdx = 0;
+
+  let duckToken = 0;
+  let duckRestoreTimeoutId = null;
+  let skipBadgeTimeoutId = null;
+  let isMusicDucked = false;
+
+  function ensureAudioEngine() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      return null;
     }
-    if (allowSpecial) {
-      if (round === 1) {
-        return { cueKey: 'widget.coach.go', cueParams: undefined };
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+      masterCompressor = audioCtx.createDynamicsCompressor();
+      masterCompressor.threshold.value = -10;
+      masterCompressor.knee.value = 18;
+      masterCompressor.ratio.value = 4;
+      masterCompressor.attack.value = 0.004;
+      masterCompressor.release.value = 0.14;
+      masterCompressor.connect(audioCtx.destination);
+
+      musicGain = audioCtx.createGain();
+      musicGain.gain.setValueAtTime(MUSIC_GAIN_NORMAL, audioCtx.currentTime);
+      musicGain.connect(masterCompressor);
+
+      cueGain = audioCtx.createGain();
+      cueGain.gain.setValueAtTime(0.56, audioCtx.currentTime);
+      cueGain.connect(masterCompressor);
+
+      // Shared white-noise buffer for hi-hat & clap synthesis
+      const bufferLen = Math.floor(audioCtx.sampleRate * 0.25);
+      noiseBuffer = audioCtx.createBuffer(1, bufferLen, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferLen; i += 1) {
+        data[i] = Math.random() * 2 - 1;
       }
-      if (round === Math.floor(TOTAL_ROUNDS / 2) + 1) {
-        return { cueKey: 'widget.coach.halfway', cueParams: undefined };
+    }
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function synthKick(time) {
+    if (!audioCtx || !musicGain) {
+      return;
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(148, time);
+    osc.frequency.exponentialRampToValueAtTime(44, time + 0.11);
+
+    gain.gain.setValueAtTime(0.75, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+
+    osc.connect(gain);
+    gain.connect(musicGain);
+    osc.start(time);
+    osc.stop(time + 0.19);
+  }
+
+  function synthHat(time, accent) {
+    if (!audioCtx || !musicGain || !noiseBuffer) {
+      return;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(7600, time);
+
+    const gain = audioCtx.createGain();
+    const peak = accent ? 0.14 : 0.085;
+    gain.gain.setValueAtTime(peak, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.048);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+    src.start(time);
+    src.stop(time + 0.055);
+  }
+
+  function synthClap(time) {
+    if (!audioCtx || !musicGain || !noiseBuffer) {
+      return;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1750, time);
+    filter.Q.setValueAtTime(1.4, time);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.18, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+    src.start(time);
+    src.stop(time + 0.12);
+  }
+
+  function synthBass(time, freq, track) {
+    if (!audioCtx || !musicGain || !freq) {
+      return;
+    }
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = track.bassWave || 'sawtooth';
+    osc.frequency.setValueAtTime(freq, time);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(track.bassCutoff || 440, time);
+    filter.Q.setValueAtTime(2.6, time);
+
+    const stepSec = 60 / track.bpm / 4;
+    const noteDur = Math.max(0.09, stepSec * 1.65);
+
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(0.22, time + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + noteDur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+    osc.start(time);
+    osc.stop(time + noteDur + 0.02);
+  }
+
+  function scheduleBeatStep() {
+    if (!audioCtx || !soundEnabled) {
+      return;
+    }
+    const track = DEMO_TRACKS[currentTrackIdx];
+    const stepDuration = 60 / track.bpm / 4; // 16th note
+
+    while (nextStepTime < audioCtx.currentTime + 0.11) {
+      const idx = currentStep % 16;
+      if (track.kick[idx]) {
+        synthKick(nextStepTime);
       }
-      if (round === TOTAL_ROUNDS) {
-        return { cueKey: 'widget.coach.finalRound', cueParams: undefined };
+      if (track.hat[idx]) {
+        synthHat(nextStepTime, idx % 4 === 2);
       }
-    }
-    return {
-      cueKey: WORK_ROUND_CUE_KEYS[index % WORK_ROUND_CUE_KEYS.length],
-      cueParams: { round },
-    };
-  }
-
-  function pickRestCue(index) {
-    return {
-      cueKey: REST_CUE_KEYS[index % REST_CUE_KEYS.length],
-      cueParams: undefined,
-    };
-  }
-
-  function resolveCuePhrase(cueSpec) {
-    if (!cueSpec) {
-      return '';
-    }
-    if (typeof cueSpec === 'string') {
-      return cueSpec;
-    }
-    if (cueSpec.cueKey) {
-      return t(cueSpec.cueKey, cueSpec.cueParams);
-    }
-    return cueSpec.phrase || '';
-  }
-
-  /* Real App Sound Assets (exact 880 Hz PCM WAVs + MP3 fallback for Safari) */
-  function createBeepAudio(baseName) {
-    const audio = new Audio();
-    audio.preload = 'auto';
-
-    const canPlayWav = Boolean(audio.canPlayType && audio.canPlayType('audio/wav; codecs="1"'));
-    const primarySrc = canPlayWav ? `assets/${baseName}.wav` : `assets/${baseName}.mp3`;
-    const fallbackSrc = canPlayWav ? `assets/${baseName}.mp3` : `assets/${baseName}.wav`;
-    let usedFallback = false;
-
-    audio.addEventListener('error', () => {
-      if (!usedFallback) {
-        usedFallback = true;
-        audio.src = fallbackSrc;
+      if (track.clap[idx]) {
+        synthClap(nextStepTime);
       }
-    });
-
-    audio.src = primarySrc;
-    return audio;
+      if (track.bass[idx]) {
+        synthBass(nextStepTime, track.bass[idx], track);
+      }
+      nextStepTime += stepDuration;
+      currentStep = (currentStep + 1) % 16;
+    }
   }
 
-  const beepSounds = {
-    short: createBeepAudio('beep_short'),
-    long: createBeepAudio('beep_long'),
-  };
+  function startWorkoutBeat() {
+    const ctx = ensureAudioEngine();
+    if (!ctx) {
+      return;
+    }
+    if (beatSchedulerId !== null) {
+      return;
+    }
+    currentStep = 0;
+    nextStepTime = ctx.currentTime + 0.04;
+    beatSchedulerId = window.setInterval(scheduleBeatStep, 25);
+  }
 
-  /* Browser Web Speech API (window.speechSynthesis) — Energetic Coaching Voice Mode */
+  function stopWorkoutBeat() {
+    if (beatSchedulerId !== null) {
+      window.clearInterval(beatSchedulerId);
+      beatSchedulerId = null;
+    }
+    restoreMusicVolumeImmediate();
+  }
+
+  function setDuckingUi(active) {
+    isMusicDucked = Boolean(active);
+    mockup.dataset.ducking = String(isMusicDucked);
+    if (nowPlayingBar) {
+      nowPlayingBar.classList.toggle('is-ducking', isMusicDucked);
+    }
+    if (nowPlayingDuckPill) {
+      nowPlayingDuckPill.hidden = !isMusicDucked;
+    }
+  }
+
+  function restoreMusicVolume(token) {
+    if (token !== duckToken) {
+      return;
+    }
+    if (duckRestoreTimeoutId) {
+      window.clearTimeout(duckRestoreTimeoutId);
+      duckRestoreTimeoutId = null;
+    }
+    setDuckingUi(false);
+    if (audioCtx && musicGain) {
+      const now = audioCtx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+      musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN_NORMAL, now + 0.28);
+    }
+  }
+
+  function restoreMusicVolumeImmediate() {
+    duckToken += 1;
+    if (duckRestoreTimeoutId) {
+      window.clearTimeout(duckRestoreTimeoutId);
+      duckRestoreTimeoutId = null;
+    }
+    setDuckingUi(false);
+    if (audioCtx && musicGain) {
+      const now = audioCtx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(MUSIC_GAIN_NORMAL, now);
+    }
+  }
+
+  function duckMusic(holdMs) {
+    if (!soundEnabled) {
+      return 0;
+    }
+    const ctx = ensureAudioEngine();
+    duckToken += 1;
+    const token = duckToken;
+
+    if (duckRestoreTimeoutId) {
+      window.clearTimeout(duckRestoreTimeoutId);
+      duckRestoreTimeoutId = null;
+    }
+
+    if (ctx && musicGain) {
+      const now = ctx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+      musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN_DUCKED, now + 0.065);
+    }
+    setDuckingUi(true);
+
+    duckRestoreTimeoutId = window.setTimeout(() => {
+      restoreMusicVolume(token);
+    }, Math.max(360, holdMs));
+
+    return token;
+  }
+
+  /* Crisp Precision Beeps synthesized via Web Audio API (no external MP3s) */
+  function playWebAudioBeep(kind, options = {}) {
+    if (!soundEnabled) {
+      return;
+    }
+    const ctx = ensureAudioEngine();
+    if (!ctx || !cueGain) {
+      return;
+    }
+    const now = ctx.currentTime + 0.005;
+
+    if (kind === 'chime') {
+      // Clean 2-note fallback cue when speech synthesis isn't available
+      [880, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = now + i * 0.14;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.42, start + 0.008);
+        gain.gain.setValueAtTime(0.42, start + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+        osc.connect(gain);
+        gain.connect(cueGain);
+        osc.start(start);
+        osc.stop(start + 0.16);
+      });
+      return;
+    }
+
+    const duration = kind === 'long' ? 0.34 : 0.11;
+    const baseFreq = options.freq || (kind === 'long' ? 880 : 880);
+
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const overtoneGain = ctx.createGain();
+    const env = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(baseFreq * 2, now);
+    overtoneGain.gain.setValueAtTime(0.08, now);
+
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.62, now + 0.006);
+    env.gain.setValueAtTime(0.58, now + duration - 0.02);
+    env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(env);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(env);
+    env.connect(cueGain);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + duration + 0.015);
+    overtone.stop(now + duration + 0.015);
+  }
+
+  /* ------------------------------------------------------------------------
+     Browser Web Speech API with Clean Fallback to Web Audio Cue
+     ------------------------------------------------------------------------ */
   const hasSpeechSupport =
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
@@ -249,12 +734,8 @@
     const vLang = voice.lang || '';
     let score = 0;
 
-    if (/google/i.test(name)) {
-      score += 50;
-    }
-    if (/natural|neural|online|premium|enhanced|wavenet|studio/i.test(name)) {
-      score += 45;
-    }
+    if (/google/i.test(name)) score += 50;
+    if (/natural|neural|online|premium|enhanced|wavenet|studio/i.test(name)) score += 45;
     if (
       /katja|conrad|amala|killian|anna|markus|petra|yannick|samantha|aria|guy|jenny|daniel|serena|karen|alex|martha|siri/i.test(
         name,
@@ -262,17 +743,10 @@
     ) {
       score += 20;
     }
-    if (lang === 'de' && /^de[-_]DE$/i.test(vLang)) {
-      score += 15;
-    } else if (lang === 'en' && /^en[-_](US|GB)$/i.test(vLang)) {
-      score += 15;
-    }
-    if (voice.default) {
-      score += 5;
-    }
-    if (/espeak|festival|eloquence|compact|hedda|stefan|david|zira|hazel/i.test(name)) {
-      score -= 20;
-    }
+    if (lang === 'de' && /^de[-_]DE$/i.test(vLang)) score += 15;
+    else if (lang === 'en' && /^en[-_](US|GB)$/i.test(vLang)) score += 15;
+    if (voice.default) score += 5;
+    if (/espeak|festival|eloquence|compact|hedda|stefan|david|zira|hazel/i.test(name)) score -= 20;
     return score;
   }
 
@@ -337,12 +811,15 @@
     try {
       window.speechSynthesis.cancel();
     } catch (_err) {
-      // Ignore synthesis errors in restricted environments
+      // Ignore synthesis errors
     }
   }
 
-  function speakPhrase(phrase, delayMs = 0) {
-    if (!hasSpeechSupport || !phrase || !soundEnabled) {
+  function speakPhraseWithDucking(phrase, delayMs, activeDuckToken, onDone) {
+    if (!soundEnabled || !phrase) {
+      if (typeof onDone === 'function') {
+        onDone();
+      }
       return;
     }
     cancelSpeech();
@@ -351,6 +828,14 @@
       if (!soundEnabled) {
         return;
       }
+      if (!hasSpeechSupport) {
+        playWebAudioBeep('chime');
+        if (typeof onDone === 'function') {
+          window.setTimeout(onDone, 340);
+        }
+        return;
+      }
+
       try {
         const lang = getActiveLang();
         const voice = getVoiceForLang(lang);
@@ -359,11 +844,33 @@
         if (voice) {
           utterance.voice = voice;
         }
-        utterance.rate = 1.12;
-        utterance.pitch = 1.08;
+        utterance.rate = 1.1;
+        utterance.pitch = 1.06;
+
+        let settled = false;
+        const finish = () => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          window.setTimeout(() => restoreMusicVolume(activeDuckToken), 140);
+          if (typeof onDone === 'function') {
+            onDone();
+          }
+        };
+
+        utterance.onend = finish;
+        utterance.onerror = () => {
+          playWebAudioBeep('chime');
+          finish();
+        };
+
         window.speechSynthesis.speak(utterance);
       } catch (_err) {
-        // Ignore synthesis errors cleanly
+        playWebAudioBeep('chime');
+        if (typeof onDone === 'function') {
+          window.setTimeout(onDone, 340);
+        }
       }
     };
 
@@ -377,74 +884,72 @@
     }
   }
 
-  /* Muted by default on page load so visitors are never startled */
-  let soundEnabled = false;
-
-  function playAppBeep(kind) {
-    if (!soundEnabled) {
+  /* ------------------------------------------------------------------------
+     Now Playing Bar & Auto Music Skip Helpers
+     ------------------------------------------------------------------------ */
+  function renderNowPlaying(options = {}) {
+    const { animate = false, skippedFlash = false } = options;
+    const track = DEMO_TRACKS[currentTrackIdx];
+    if (!nowPlayingBar || !track) {
       return;
     }
-    const audio = kind === 'long' ? beepSounds.long : beepSounds.short;
-    if (!audio) {
-      return;
+
+    nowPlayingBar.dataset.trackIdx = String(currentTrackIdx);
+
+    if (nowPlayingTrack) {
+      nowPlayingTrack.textContent = track.name;
+      if (animate) {
+        nowPlayingTrack.classList.remove('is-animating');
+        // Force reflow so animation retriggers cleanly
+        void nowPlayingTrack.offsetWidth;
+        nowPlayingTrack.classList.add('is-animating');
+      }
     }
-    try {
-      const other = kind === 'long' ? beepSounds.short : beepSounds.long;
-      if (other && !other.paused) {
-        other.pause();
-        other.currentTime = 0;
+
+    if (nowPlayingSub) {
+      nowPlayingSub.textContent = soundEnabled
+        ? t('widget.nowPlayingPlaying', { bpm: track.bpm })
+        : t('widget.nowPlayingMuted');
+    }
+
+    if (skippedFlash) {
+      nowPlayingBar.classList.add('is-skipped');
+      if (nowPlayingBadge) {
+        nowPlayingBadge.textContent = t('widget.nowPlayingSkipped');
       }
-      audio.pause();
-      audio.currentTime = 0;
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
+      if (skipBadgeTimeoutId) {
+        window.clearTimeout(skipBadgeTimeoutId);
       }
-    } catch (_err) {
-      // Ignore playback errors in restricted environments
+      skipBadgeTimeoutId = window.setTimeout(() => {
+        nowPlayingBar.classList.remove('is-skipped');
+        if (nowPlayingBadge) {
+          nowPlayingBadge.textContent = t('widget.nowPlayingLabel');
+        }
+      }, 2200);
+    } else if (nowPlayingBadge && !nowPlayingBar.classList.contains('is-skipped')) {
+      nowPlayingBadge.textContent = t('widget.nowPlayingLabel');
     }
   }
 
-  function stopAllAudio() {
-    cancelSpeech();
-    [beepSounds.short, beepSounds.long].forEach((audio) => {
-      if (!audio) {
-        return;
-      }
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch (_err) {
-        // Ignore
-      }
-    });
-  }
-
-  function syncSoundButton() {
-    mockup.dataset.sound = soundEnabled ? 'on' : 'off';
-    if (soundBtn) {
-      soundBtn.classList.toggle('is-on', soundEnabled);
-      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
-      const ariaLabel = t(soundEnabled ? 'widget.soundToggleAriaOn' : 'widget.soundToggleAriaOff');
-      if (ariaLabel) {
-        soundBtn.setAttribute('aria-label', ariaLabel);
-      }
+  function skipToNextTrack(options = {}) {
+    const { showBanner = false } = options;
+    currentTrackIdx = (currentTrackIdx + 1) % DEMO_TRACKS.length;
+    currentStep = 0;
+    if (audioCtx && soundEnabled) {
+      nextStepTime = audioCtx.currentTime + 0.05;
     }
-    if (soundLabel) {
-      soundLabel.textContent = t(soundEnabled ? 'widget.soundOn' : 'widget.soundOff');
+    renderNowPlaying({ animate: true, skippedFlash: true });
+    if (showBanner) {
+      showCustomCue(t('widget.cueTrackSkip', { track: DEMO_TRACKS[currentTrackIdx].name }));
     }
   }
 
-  function setSoundEnabled(enabled) {
-    soundEnabled = Boolean(enabled);
-    if (!soundEnabled) {
-      stopAllAudio();
-    }
-    syncSoundButton();
-  }
-
+  /* ------------------------------------------------------------------------
+     Demo State & Mode Logic (Tabata 20/10 vs EMOM + Music Skip)
+     ------------------------------------------------------------------------ */
   const state = {
-    phase: 'work',
+    mode: 'tabata', // 'tabata' | 'emom'
+    phase: 'work',  // 'work' | 'rest' (always 'work' in emom)
     round: 3,
     remainingMs: 14_000,
     running: true,
@@ -461,11 +966,60 @@
       cueParams: { round: 3 },
       phrase: null,
       statusKey: null,
+      rawText: null,
       signalKind: null,
     },
   };
 
   let speakingTimeoutId = null;
+  let pendingSkipTimeoutId = null;
+
+  function pickWorkCue(round, index, options = {}) {
+    const { allowSpecial = true, demo = false } = options;
+    if (demo) {
+      return {
+        cueKey: DEMO_WORK_CUE_KEYS[index % DEMO_WORK_CUE_KEYS.length],
+        cueParams: { round },
+      };
+    }
+    if (allowSpecial) {
+      if (round === 1) return { cueKey: 'widget.coach.go', cueParams: undefined };
+      if (round === Math.floor(TABATA_TOTAL_ROUNDS / 2) + 1) {
+        return { cueKey: 'widget.coach.halfway', cueParams: undefined };
+      }
+      if (round === TABATA_TOTAL_ROUNDS) {
+        return { cueKey: 'widget.coach.finalRound', cueParams: undefined };
+      }
+    }
+    return {
+      cueKey: WORK_ROUND_CUE_KEYS[index % WORK_ROUND_CUE_KEYS.length],
+      cueParams: { round },
+    };
+  }
+
+  function pickRestCue(index) {
+    return {
+      cueKey: REST_CUE_KEYS[index % REST_CUE_KEYS.length],
+      cueParams: undefined,
+    };
+  }
+
+  function pickEmomRoundCue(round) {
+    if (round === EMOM_TOTAL_ROUNDS) {
+      return { cueKey: 'widget.coach.emomFinal', cueParams: { round } };
+    }
+    if (round === Math.floor(EMOM_TOTAL_ROUNDS / 2) + 1) {
+      return { cueKey: 'widget.coach.emomHalfway', cueParams: { round } };
+    }
+    return { cueKey: 'widget.coach.emomRound', cueParams: { round } };
+  }
+
+  function resolveCuePhrase(cueSpec) {
+    if (!cueSpec) return '';
+    if (typeof cueSpec === 'string') return cueSpec;
+    if (cueSpec.cueKey) return t(cueSpec.cueKey, cueSpec.cueParams);
+    return cueSpec.phrase || '';
+  }
 
   function formatMmSs(ms) {
     const clampedSec = Math.max(0, Math.ceil(ms / 1000));
@@ -474,12 +1028,22 @@
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
-  function currentPhaseDurationMs() {
+  function currentIntervalDurationMs() {
+    if (state.mode === 'emom') {
+      return EMOM_ROUND_MS;
+    }
     return state.phase === 'work' ? WORK_DURATION_MS : REST_DURATION_MS;
+  }
+
+  function currentTotalWorkoutMs() {
+    return state.mode === 'emom' ? EMOM_TOTAL_WORKOUT_MS : TABATA_TOTAL_WORKOUT_MS;
   }
 
   function computeElapsedWorkoutMs() {
     const completedRounds = state.round - 1;
+    if (state.mode === 'emom') {
+      return completedRounds * EMOM_ROUND_MS + (EMOM_ROUND_MS - state.remainingMs);
+    }
     const baseCompletedMs = completedRounds * (WORK_DURATION_MS + REST_DURATION_MS);
     if (state.phase === 'work') {
       return baseCompletedMs + (WORK_DURATION_MS - state.remainingMs);
@@ -487,7 +1051,10 @@
     return baseCompletedMs + WORK_DURATION_MS + (REST_DURATION_MS - state.remainingMs);
   }
 
-  function resolveCueText() {
+  function resolveCueBannerText() {
+    if (state.lastCue.type === 'raw' && state.lastCue.rawText) {
+      return state.lastCue.rawText;
+    }
     if (state.lastCue.type === 'status' && state.lastCue.statusKey) {
       return t(state.lastCue.statusKey);
     }
@@ -517,6 +1084,12 @@
     }, durationMs);
   }
 
+  function flashCueBanner() {
+    if (!cueBanner) return;
+    cueBanner.classList.add('is-flashing');
+    window.setTimeout(() => cueBanner.classList.remove('is-flashing'), 750);
+  }
+
   function showCue(cueSpec, options = {}) {
     const { flash = true, signalKind = null } = options;
     if (cueSpec && typeof cueSpec === 'object' && cueSpec.cueKey) {
@@ -526,6 +1099,7 @@
         cueParams: cueSpec.cueParams || null,
         phrase: null,
         statusKey: null,
+        rawText: null,
         signalKind,
       };
     } else {
@@ -535,19 +1109,18 @@
         cueParams: null,
         phrase: typeof cueSpec === 'string' ? cueSpec : '',
         statusKey: null,
+        rawText: null,
         signalKind,
       };
     }
-
     if (cueText) {
-      cueText.textContent = resolveCueText();
+      cueText.textContent = resolveCueBannerText();
     }
-    if (flash && cueBanner) {
-      cueBanner.classList.add('is-flashing');
-      window.setTimeout(() => cueBanner.classList.remove('is-flashing'), 750);
+    if (flash) {
+      flashCueBanner();
     }
     if (flash && soundEnabled) {
-      pulseEqualizer(signalKind === 'short' ? 420 : 900);
+      pulseEqualizer(signalKind === 'short' ? 420 : 950);
     }
   }
 
@@ -558,47 +1131,186 @@
       cueParams: null,
       phrase: null,
       statusKey,
+      rawText: null,
       signalKind: null,
     };
-
     if (cueText) {
-      cueText.textContent = resolveCueText();
+      cueText.textContent = resolveCueBannerText();
     }
-    if (cueBanner) {
-      cueBanner.classList.add('is-flashing');
-      window.setTimeout(() => cueBanner.classList.remove('is-flashing'), 750);
-    }
+    flashCueBanner();
   }
 
-  function playCueSequence(kind, cueSpec) {
+  function showCustomCue(rawText) {
+    state.lastCue = {
+      type: 'raw',
+      cueKey: null,
+      cueParams: null,
+      phrase: null,
+      statusKey: null,
+      rawText,
+      signalKind: null,
+    };
+    if (cueText) {
+      cueText.textContent = rawText;
+    }
+    flashCueBanner();
+  }
+
+  function playCueSequence(kind, cueSpec, options = {}) {
     if (!soundEnabled) {
       return;
     }
-    playAppBeep(kind);
-    speakPhrase(resolveCuePhrase(cueSpec), kind === 'long' ? 420 : 130);
+    const { freq, onAfterCue } = options;
+    const phrase = resolveCuePhrase(cueSpec);
+    const holdMs = kind === 'long' ? 2400 : 850;
+    const token = duckMusic(holdMs);
+    playWebAudioBeep(kind, { freq });
+    speakPhraseWithDucking(phrase, kind === 'long' ? 350 : 120, token, onAfterCue);
+  }
+
+  function triggerEmomRoundSwitch(options = {}) {
+    const { enableAudio = false } = options;
+    if (pendingSkipTimeoutId) {
+      window.clearTimeout(pendingSkipTimeoutId);
+      pendingSkipTimeoutId = null;
+    }
+
+    state.round = state.round >= EMOM_TOTAL_ROUNDS ? 1 : state.round + 1;
+    state.phase = 'work';
+    state.remainingMs = EMOM_ROUND_MS;
+    state.lastDisplayedSecond = Math.ceil(EMOM_ROUND_MS / 1000);
+    state.running = true;
+    state.lastTick = performance.now();
+
+    const cueSpec = pickEmomRoundCue(state.round);
+    if (enableAudio && !soundEnabled) {
+      setSoundEnabled(true);
+    }
+
+    showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
+
+    if (soundEnabled) {
+      playCueSequence('long', cueSpec, { freq: 987.77 });
+      // Immediately switch to a fresh beat pattern right after the round beep + start of callout
+      pendingSkipTimeoutId = window.setTimeout(() => {
+        pendingSkipTimeoutId = null;
+        skipToNextTrack();
+      }, 620);
+    } else {
+      skipToNextTrack();
+    }
+
+    render();
+  }
+
+  function syncSoundButton() {
+    mockup.dataset.sound = soundEnabled ? 'on' : 'off';
+    if (soundBtn) {
+      soundBtn.classList.toggle('is-on', soundEnabled);
+      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      const ariaLabel = t(soundEnabled ? 'widget.soundToggleAriaOn' : 'widget.soundToggleAriaOff');
+      if (ariaLabel) {
+        soundBtn.setAttribute('aria-label', ariaLabel);
+      }
+    }
+    if (soundLabel) {
+      soundLabel.textContent = t(soundEnabled ? 'widget.soundOn' : 'widget.soundOff');
+    }
+    renderNowPlaying();
+  }
+
+  function setSoundEnabled(enabled) {
+    soundEnabled = Boolean(enabled);
+    if (soundEnabled) {
+      ensureAudioEngine();
+      startWorkoutBeat();
+    } else {
+      cancelSpeech();
+      stopWorkoutBeat();
+      if (equalizer) {
+        equalizer.classList.remove('is-speaking');
+      }
+    }
+    syncSoundButton();
+  }
+
+  function switchDemoMode(nextMode) {
+    if (nextMode !== 'tabata' && nextMode !== 'emom') {
+      return;
+    }
+    if (pendingSkipTimeoutId) {
+      window.clearTimeout(pendingSkipTimeoutId);
+      pendingSkipTimeoutId = null;
+    }
+    cancelSpeech();
+
+    state.mode = nextMode;
+    state.phase = 'work';
+    state.running = true;
+    state.lastTick = performance.now();
+
+    if (nextMode === 'emom') {
+      state.round = 3;
+      state.remainingMs = 12_000; // Reaches 00:00 quickly to showcase live auto track skip
+      state.lastDisplayedSecond = 12;
+      showCue(pickEmomRoundCue(state.round), { flash: false });
+    } else {
+      state.round = 3;
+      state.remainingMs = 14_000;
+      state.lastDisplayedSecond = 14;
+      showCue({ cueKey: WORK_ROUND_CUE_KEYS[0], cueParams: { round: 3 } }, { flash: false });
+    }
+
+    render();
   }
 
   function render() {
-    mockup.dataset.phase = state.phase;
+    const isEmom = state.mode === 'emom';
+    mockup.dataset.mode = state.mode;
+    mockup.dataset.phase = isEmom ? 'work' : state.phase;
     mockup.dataset.paused = String(!state.running);
-    mockup.classList.toggle('is-rest', state.phase === 'rest');
+    mockup.classList.toggle('is-rest', !isEmom && state.phase === 'rest');
     mockup.classList.toggle('is-paused', !state.running);
+
+    demoTabs.forEach((tab) => {
+      const active = tab.dataset.demoTab === state.mode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+
+    if (modeTitleEl) {
+      modeTitleEl.textContent = t(isEmom ? 'widget.titleEmom' : 'widget.titleTabata');
+    }
+    if (modeSubtitleEl) {
+      modeSubtitleEl.textContent = t(isEmom ? 'widget.subtitleEmom' : 'widget.subtitleTabata');
+    }
+
+    if (tabataPhaseSwitch) {
+      tabataPhaseSwitch.hidden = isEmom;
+    }
+    if (emomStatusStrip) {
+      emomStatusStrip.hidden = !isEmom;
+    }
+
     syncSoundButton();
 
-    const phaseDuration = currentPhaseDurationMs();
-    const fraction = Math.max(0, Math.min(1, state.remainingMs / phaseDuration));
+    const intervalDuration = currentIntervalDurationMs();
+    const fraction = Math.max(0, Math.min(1, state.remainingMs / intervalDuration));
 
     if (ringArc) {
       ringArc.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - fraction));
     }
 
     if (ringLabel) {
+      const totalRounds = isEmom ? EMOM_TOTAL_ROUNDS : TABATA_TOTAL_ROUNDS;
       const labelKey = !state.running
         ? 'widget.labelPaused'
-        : state.phase === 'work'
-          ? 'widget.labelWork'
-          : 'widget.labelRest';
-      ringLabel.textContent = t(labelKey, { round: state.round, total: TOTAL_ROUNDS });
+        : isEmom
+          ? 'widget.labelEmom'
+          : state.phase === 'work'
+            ? 'widget.labelWork'
+            : 'widget.labelRest';
+      ringLabel.textContent = t(labelKey, { round: state.round, total: totalRounds });
     }
 
     if (ringDigits) {
@@ -609,7 +1321,7 @@
       const elapsedSec = Math.floor(computeElapsedWorkoutMs() / 1000) * 1000;
       ringTotal.textContent = t('widget.totalLine', {
         elapsed: formatMmSs(elapsedSec),
-        total: formatMmSs(TOTAL_WORKOUT_MS),
+        total: formatMmSs(currentTotalWorkoutMs()),
       });
     }
 
@@ -623,9 +1335,16 @@
       toggleBtnLabel.textContent = t(state.running ? 'widget.btnPause' : 'widget.btnResume');
       toggleBtn.setAttribute('aria-pressed', String(!state.running));
     }
+
+    if (signalBtnLabel) {
+      signalBtnLabel.textContent = t(isEmom ? 'widget.btnRoundSwitch' : 'widget.btnSignal');
+    }
   }
 
-  function switchPhase(nextPhase, triggerAudio) {
+  function switchTabataPhase(nextPhase, triggerAudio) {
+    if (state.mode !== 'tabata') {
+      return;
+    }
     state.phase = nextPhase;
     state.remainingMs = nextPhase === 'work' ? WORK_DURATION_MS : REST_DURATION_MS;
     state.lastDisplayedSecond = Math.ceil(state.remainingMs / 1000);
@@ -644,35 +1363,49 @@
     if (triggerAudio) {
       setSoundEnabled(true);
       showCue(cueSpec, { signalKind: 'long' });
-      playCueSequence('long', cueSpec);
+      playCueSequence('long', cueSpec, { freq: nextPhase === 'rest' ? 660 : 880 });
     } else {
       showCue(cueSpec, { signalKind: null });
     }
     render();
   }
 
+  /* Event Bindings */
+  demoTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      switchDemoMode(tab.dataset.demoTab);
+    });
+  });
+
   if (soundBtn) {
     soundBtn.addEventListener('click', () => {
       const nextEnabled = !soundEnabled;
       setSoundEnabled(nextEnabled);
       if (nextEnabled) {
-        playAppBeep('short');
+        playWebAudioBeep('short');
         pulseEqualizer(420);
         showStatusCue('widget.cueSoundOn');
       } else {
-        if (equalizer) {
-          equalizer.classList.remove('is-speaking');
-        }
         showStatusCue('widget.cueMuted');
       }
       render();
     });
   }
 
+  if (nowPlayingSkipBtn) {
+    nowPlayingSkipBtn.addEventListener('click', () => {
+      if (!soundEnabled) {
+        setSoundEnabled(true);
+      }
+      skipToNextTrack({ showBanner: true });
+      pulseEqualizer(520);
+    });
+  }
+
   phaseButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.phaseBtn === 'rest' ? 'rest' : 'work';
-      switchPhase(target, true);
+      switchTabataPhase(target, true);
     });
   });
 
@@ -690,6 +1423,11 @@
 
   if (signalBtn) {
     signalBtn.addEventListener('click', () => {
+      if (state.mode === 'emom') {
+        triggerEmomRoundSwitch({ enableAudio: true });
+        return;
+      }
+
       setSoundEnabled(true);
       const kind = state.nextDemoBeepKind;
       state.nextDemoBeepKind = kind === 'long' ? 'short' : 'long';
@@ -713,7 +1451,9 @@
         }
       }
 
-      playCueSequence(kind, cueSpec);
+      playCueSequence(kind, cueSpec, {
+        freq: kind === 'long' && state.phase === 'rest' ? 660 : 880,
+      });
       showCue(cueSpec, { signalKind: kind });
       render();
     });
@@ -722,10 +1462,14 @@
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       cancelSpeech();
-      state.remainingMs = currentPhaseDurationMs();
+      state.remainingMs = currentIntervalDurationMs();
       state.lastDisplayedSecond = Math.ceil(state.remainingMs / 1000);
       state.lastTick = performance.now();
-      showStatusCue(state.phase === 'work' ? 'widget.cueResetWork' : 'widget.cueResetRest');
+      if (state.mode === 'emom') {
+        showStatusCue('widget.cueResetEmom');
+      } else {
+        showStatusCue(state.phase === 'work' ? 'widget.cueResetWork' : 'widget.cueResetRest');
+      }
       render();
     });
   }
@@ -734,40 +1478,47 @@
     cancelSpeech();
     syncSoundButton();
     if (cueText) {
-      cueText.textContent = resolveCueText();
+      cueText.textContent = resolveCueBannerText();
     }
     render();
   });
 
   function tick(now) {
-    const dt = now - state.lastTick;
+    const dt = Math.min(250, now - state.lastTick);
     state.lastTick = now;
 
     if (state.running) {
       state.remainingMs -= dt;
       if (state.remainingMs <= 0) {
-        let cueSpec;
-        if (state.phase === 'work') {
-          if (state.round >= TOTAL_ROUNDS) {
-            state.round = 1;
-          }
-          state.phase = 'rest';
-          state.remainingMs = REST_DURATION_MS;
-          state.lastDisplayedSecond = Math.ceil(REST_DURATION_MS / 1000);
-          cueSpec = pickRestCue(state.restCueIdx);
-          state.restCueIdx += 1;
+        if (state.mode === 'emom') {
+          triggerEmomRoundSwitch({ enableAudio: false });
         } else {
-          state.round = state.round >= TOTAL_ROUNDS ? 1 : state.round + 1;
-          state.phase = 'work';
-          state.remainingMs = WORK_DURATION_MS;
-          state.lastDisplayedSecond = Math.ceil(WORK_DURATION_MS / 1000);
-          cueSpec = pickWorkCue(state.round, state.workCueIdx);
-          state.workCueIdx += 1;
-        }
+          let cueSpec;
+          if (state.phase === 'work') {
+            if (state.round >= TABATA_TOTAL_ROUNDS) {
+              state.round = 1;
+            }
+            state.phase = 'rest';
+            state.remainingMs = REST_DURATION_MS;
+            state.lastDisplayedSecond = Math.ceil(REST_DURATION_MS / 1000);
+            cueSpec = pickRestCue(state.restCueIdx);
+            state.restCueIdx += 1;
+          } else {
+            state.round = state.round >= TABATA_TOTAL_ROUNDS ? 1 : state.round + 1;
+            state.phase = 'work';
+            state.remainingMs = WORK_DURATION_MS;
+            state.lastDisplayedSecond = Math.ceil(WORK_DURATION_MS / 1000);
+            cueSpec = pickWorkCue(state.round, state.workCueIdx);
+            state.workCueIdx += 1;
+          }
 
-        showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
-        if (soundEnabled) {
-          playCueSequence('long', cueSpec);
+          showCue(cueSpec, { signalKind: soundEnabled ? 'long' : null });
+          if (soundEnabled) {
+            playCueSequence('long', cueSpec, {
+              freq: state.phase === 'rest' ? 660 : 880,
+            });
+          }
+          render();
         }
       } else {
         const currentSecond = Math.ceil(state.remainingMs / 1000);
@@ -781,14 +1532,15 @@
             }
           }
         }
+        render();
       }
-      render();
     }
 
     window.requestAnimationFrame(tick);
   }
 
   showCue(state.lastCue, { flash: false });
+  renderNowPlaying();
   render();
   window.requestAnimationFrame(tick);
 })();
