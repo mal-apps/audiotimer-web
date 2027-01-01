@@ -117,16 +117,39 @@
   ];
 
   const lightbox = document.getElementById('screenshotLightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxViewport = document.getElementById('lightboxViewport');
+  const lightboxTrack = document.getElementById('lightboxTrack');
+  const lightboxSlides = lightbox ? Array.from(lightbox.querySelectorAll('[data-lightbox-slide]')) : [];
+  const lightboxSlideImgs = lightboxSlides.map((slide) => slide.querySelector('img'));
+  const lightboxDots = lightbox ? Array.from(lightbox.querySelectorAll('[data-lightbox-dot]')) : [];
   const lightboxCaption = document.getElementById('lightboxCaption');
   const lightboxPrev = document.getElementById('lightboxPrev');
   const lightboxNext = document.getElementById('lightboxNext');
   let activeLightboxIndex = -1;
   let lastFocusedBeforeLightbox = null;
+  let suppressBackdropClickUntil = 0;
 
   function screenshotPath(lang, filename) {
     const folder = lang === 'de' ? 'de' : 'en';
     return `assets/screenshots/${folder}/${filename}`;
+  }
+
+  function syncLightboxSlideSources(lang) {
+    const activeLang = (lang || getActiveLang()).toLowerCase().startsWith('de') ? 'de' : 'en';
+    GALLERY_ITEMS.forEach((item, idx) => {
+      const img = lightboxSlideImgs[idx];
+      if (!img) {
+        return;
+      }
+      const nextSrc = screenshotPath(activeLang, item.file);
+      if (img.getAttribute('src') !== nextSrc) {
+        img.setAttribute('src', nextSrc);
+      }
+      const caption = t(item.capKey);
+      if (caption) {
+        img.setAttribute('alt', caption);
+      }
+    });
   }
 
   function syncScreenshots(lang) {
@@ -153,24 +176,50 @@
       }
     });
 
+    syncLightboxSlideSources(activeLang);
+
     if (activeLightboxIndex >= 0 && lightbox && !lightbox.hidden) {
-      renderLightbox(activeLightboxIndex, activeLang);
+      renderLightbox(activeLightboxIndex, activeLang, { animate: false });
     }
   }
 
-  function renderLightbox(index, lang) {
-    if (!lightbox || !lightboxImg || !lightboxCaption) {
+  function setLightboxTrackOffset(index, dragOffsetPx = 0, animate = true) {
+    if (!lightboxTrack) {
       return;
     }
+    lightboxTrack.classList.toggle('is-dragging', !animate);
+    if (dragOffsetPx === 0) {
+      lightboxTrack.style.transform = `translate3d(${-index * 100}%, 0, 0)`;
+    } else {
+      lightboxTrack.style.transform = `translate3d(calc(${-index * 100}% + ${dragOffsetPx}px), 0, 0)`;
+    }
+  }
+
+  function renderLightbox(index, lang, options = {}) {
+    if (!lightbox || !lightboxCaption) {
+      return;
+    }
+    const { animate = true } = options;
     const total = GALLERY_ITEMS.length;
     activeLightboxIndex = ((index % total) + total) % total;
     const item = GALLERY_ITEMS[activeLightboxIndex];
     const activeLang = (lang || getActiveLang()).toLowerCase().startsWith('de') ? 'de' : 'en';
     const caption = t(item.capKey);
 
-    lightboxImg.setAttribute('src', screenshotPath(activeLang, item.file));
-    lightboxImg.setAttribute('alt', caption);
+    syncLightboxSlideSources(activeLang);
+    setLightboxTrackOffset(activeLightboxIndex, 0, animate);
     lightboxCaption.textContent = caption;
+
+    lightboxSlides.forEach((slide, idx) => {
+      slide.setAttribute('aria-hidden', String(idx !== activeLightboxIndex));
+    });
+
+    lightboxDots.forEach((dot, idx) => {
+      const isActive = idx === activeLightboxIndex;
+      dot.classList.toggle('is-active', isActive);
+      dot.setAttribute('aria-selected', String(isActive));
+      dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+    });
   }
 
   function openLightbox(index) {
@@ -178,12 +227,12 @@
       return;
     }
     lastFocusedBeforeLightbox = document.activeElement;
-    renderLightbox(index);
+    renderLightbox(index, undefined, { animate: false });
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
     const closeBtn = lightbox.querySelector('.lightbox__close');
     if (closeBtn) {
-      closeBtn.focus();
+      closeBtn.focus({ preventScroll: true });
     }
   }
 
@@ -208,15 +257,207 @@
     });
 
     lightbox.querySelectorAll('[data-lightbox-close]').forEach((el) => {
-      el.addEventListener('click', closeLightbox);
+      el.addEventListener('click', () => {
+        if (performance.now() < suppressBackdropClickUntil) {
+          return;
+        }
+        closeLightbox();
+      });
     });
 
     if (lightboxPrev) {
-      lightboxPrev.addEventListener('click', () => renderLightbox(activeLightboxIndex - 1));
+      lightboxPrev.addEventListener('click', () => {
+        renderLightbox(activeLightboxIndex - 1, undefined, { animate: true });
+      });
     }
 
     if (lightboxNext) {
-      lightboxNext.addEventListener('click', () => renderLightbox(activeLightboxIndex + 1));
+      lightboxNext.addEventListener('click', () => {
+        renderLightbox(activeLightboxIndex + 1, undefined, { animate: true });
+      });
+    }
+
+    lightboxDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = Number.parseInt(dot.getAttribute('data-lightbox-dot') || '0', 10);
+        if (!Number.isNaN(idx)) {
+          renderLightbox(idx, undefined, { animate: true });
+        }
+      });
+    });
+
+    if (lightboxViewport) {
+      let dragActive = false;
+      let activePointerId = null;
+      let gestureLocked = null; // null | 'horizontal' | 'vertical'
+      let startX = 0;
+      let startY = 0;
+      let lastDx = 0;
+      let startTime = 0;
+
+      lightboxViewport.addEventListener('click', (event) => {
+        if (performance.now() < suppressBackdropClickUntil) {
+          return;
+        }
+        if (!event.target.closest('.lightbox__bezel')) {
+          closeLightbox();
+        }
+      });
+
+      const beginSwipe = (clientX, clientY, pointerId = null) => {
+        dragActive = true;
+        activePointerId = pointerId;
+        gestureLocked = null;
+        startX = clientX;
+        startY = clientY;
+        lastDx = 0;
+        startTime = performance.now();
+      };
+
+      const moveSwipe = (clientX, clientY, event) => {
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        if (gestureLocked === null) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+            return;
+          }
+          gestureLocked = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
+          if (
+            gestureLocked === 'horizontal' &&
+            activePointerId !== null &&
+            typeof lightboxViewport.setPointerCapture === 'function'
+          ) {
+            try {
+              lightboxViewport.setPointerCapture(activePointerId);
+            } catch (_err) {
+              // Ignore capture errors on synthetic events
+            }
+          }
+        }
+
+        if (gestureLocked !== 'horizontal') {
+          return;
+        }
+
+        if (event && event.cancelable) {
+          event.preventDefault();
+        }
+
+        const total = GALLERY_ITEMS.length;
+        const atStartEdge = activeLightboxIndex === 0 && dx > 0;
+        const atEndEdge = activeLightboxIndex === total - 1 && dx < 0;
+        const resistedDx = atStartEdge || atEndEdge ? dx * 0.28 : dx;
+
+        lastDx = dx;
+        setLightboxTrackOffset(activeLightboxIndex, resistedDx, false);
+      };
+
+      const finishSwipe = () => {
+        if (!dragActive) {
+          return;
+        }
+        const capturedId = activePointerId;
+        dragActive = false;
+        activePointerId = null;
+
+        if (
+          capturedId !== null &&
+          typeof lightboxViewport.hasPointerCapture === 'function' &&
+          lightboxViewport.hasPointerCapture(capturedId)
+        ) {
+          try {
+            lightboxViewport.releasePointerCapture(capturedId);
+          } catch (_err) {
+            // Ignore release errors
+          }
+        }
+
+        if (gestureLocked !== 'horizontal') {
+          gestureLocked = null;
+          return;
+        }
+        gestureLocked = null;
+
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(lastDx) / elapsed; // px per ms
+        const viewportWidth = lightboxViewport.clientWidth || 320;
+        const distanceThreshold = Math.min(54, viewportWidth * 0.16);
+        const shouldAdvance =
+          Math.abs(lastDx) >= distanceThreshold || (Math.abs(lastDx) >= 24 && velocity >= 0.35);
+
+        suppressBackdropClickUntil = performance.now() + 260;
+
+        const total = GALLERY_ITEMS.length;
+        if (shouldAdvance && lastDx < 0 && activeLightboxIndex < total - 1) {
+          renderLightbox(activeLightboxIndex + 1, undefined, { animate: true });
+        } else if (shouldAdvance && lastDx > 0 && activeLightboxIndex > 0) {
+          renderLightbox(activeLightboxIndex - 1, undefined, { animate: true });
+        } else {
+          setLightboxTrackOffset(activeLightboxIndex, 0, true);
+        }
+        lastDx = 0;
+      };
+
+      if ('PointerEvent' in window) {
+        lightboxViewport.addEventListener('pointerdown', (event) => {
+          if (lightbox.hidden || !event.isPrimary) {
+            return;
+          }
+          if (event.pointerType === 'mouse' && event.button !== 0) {
+            return;
+          }
+          beginSwipe(event.clientX, event.clientY, event.pointerId);
+        });
+
+        lightboxViewport.addEventListener('pointermove', (event) => {
+          if (!dragActive || event.pointerId !== activePointerId) {
+            return;
+          }
+          moveSwipe(event.clientX, event.clientY, event);
+        });
+
+        lightboxViewport.addEventListener('pointerup', (event) => {
+          if (!dragActive || event.pointerId !== activePointerId) {
+            return;
+          }
+          finishSwipe();
+        });
+
+        lightboxViewport.addEventListener('pointercancel', (event) => {
+          if (!dragActive || event.pointerId !== activePointerId) {
+            return;
+          }
+          finishSwipe();
+        });
+      } else {
+        lightboxViewport.addEventListener(
+          'touchstart',
+          (event) => {
+            if (lightbox.hidden || event.touches.length !== 1) {
+              return;
+            }
+            const touch = event.touches[0];
+            beginSwipe(touch.clientX, touch.clientY, null);
+          },
+          { passive: true },
+        );
+
+        lightboxViewport.addEventListener(
+          'touchmove',
+          (event) => {
+            if (!dragActive || event.touches.length !== 1) {
+              return;
+            }
+            const touch = event.touches[0];
+            moveSwipe(touch.clientX, touch.clientY, event);
+          },
+          { passive: false },
+        );
+
+        lightboxViewport.addEventListener('touchend', finishSwipe, { passive: true });
+        lightboxViewport.addEventListener('touchcancel', finishSwipe, { passive: true });
+      }
     }
 
     document.addEventListener('keydown', (event) => {
@@ -226,9 +467,9 @@
       if (event.key === 'Escape') {
         closeLightbox();
       } else if (event.key === 'ArrowLeft') {
-        renderLightbox(activeLightboxIndex - 1);
+        renderLightbox(activeLightboxIndex - 1, undefined, { animate: true });
       } else if (event.key === 'ArrowRight') {
-        renderLightbox(activeLightboxIndex + 1);
+        renderLightbox(activeLightboxIndex + 1, undefined, { animate: true });
       }
     });
   }
@@ -285,6 +526,7 @@
   const soundBtn = document.getElementById('timerSoundBtn');
   const soundLabel = document.getElementById('timerSoundLabel');
   const nowPlayingBar = document.getElementById('nowPlayingBar');
+  const nowPlayingArt = document.getElementById('nowPlayingArt');
   const nowPlayingBadge = document.getElementById('nowPlayingBadge');
   const nowPlayingDuckPill = document.getElementById('nowPlayingDuckPill');
   const nowPlayingTrack = document.getElementById('nowPlayingTrack');
@@ -321,13 +563,14 @@
     ringArc.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
   }
 
-  /* 10 Distinct Synthesized Workout Beat Tracks — one fresh track for every EMOM round */
+  /* 10 Distinct Synthesized Workout Beat Tracks — one fresh track & studio cover for every EMOM round */
   const DEMO_TRACKS = [
     {
       name: '01 · Overdrive Pulse',
       artist: 'Pulse Lab',
       style: 'Electro House',
       bpm: 126,
+      cover: 'assets/covers/track-01.webp',
       bassWave: 'sawtooth',
       bassCutoff: 440,
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
@@ -340,6 +583,7 @@
       artist: 'Volt Runner',
       style: 'HIIT Techno',
       bpm: 138,
+      cover: 'assets/covers/track-02.webp',
       bassWave: 'square',
       bassCutoff: 560,
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
@@ -352,6 +596,7 @@
       artist: 'Heavy Grid',
       style: 'Dark Bass',
       bpm: 118,
+      cover: 'assets/covers/track-03.webp',
       bassWave: 'sawtooth',
       bassCutoff: 360,
       kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
@@ -364,6 +609,7 @@
       artist: 'Neon Circuit',
       style: 'Synth Drive',
       bpm: 132,
+      cover: 'assets/covers/track-04.webp',
       bassWave: 'triangle',
       bassCutoff: 620,
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
@@ -376,6 +622,7 @@
       artist: 'Steelworks',
       style: 'Industrial',
       bpm: 124,
+      cover: 'assets/covers/track-05.webp',
       bassWave: 'square',
       bassCutoff: 400,
       kick: [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0],
@@ -388,6 +635,7 @@
       artist: 'Hyperline',
       style: 'Fast Break',
       bpm: 144,
+      cover: 'assets/covers/track-06.webp',
       bassWave: 'sawtooth',
       bassCutoff: 680,
       kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
@@ -400,6 +648,7 @@
       artist: 'Subforge',
       style: 'Trap Bounce',
       bpm: 116,
+      cover: 'assets/covers/track-07.webp',
       bassWave: 'triangle',
       bassCutoff: 340,
       kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
@@ -412,6 +661,7 @@
       artist: 'Aero Beats',
       style: 'Tech House',
       bpm: 130,
+      cover: 'assets/covers/track-08.webp',
       bassWave: 'sawtooth',
       bassCutoff: 500,
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
@@ -424,6 +674,7 @@
       artist: 'Kinetix',
       style: 'Hard Electro',
       bpm: 136,
+      cover: 'assets/covers/track-09.webp',
       bassWave: 'square',
       bassCutoff: 590,
       kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
@@ -436,6 +687,7 @@
       artist: 'Peak State',
       style: 'Power Anthem',
       bpm: 140,
+      cover: 'assets/covers/track-10.webp',
       bassWave: 'sawtooth',
       bassCutoff: 650,
       kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
@@ -444,6 +696,33 @@
       bass: [110.0, 0, 164.81, 0, 146.83, 0, 164.81, 196.0, 110.0, 0, 146.83, 0, 164.81, 196.0, 220.0, 0],
     },
   ];
+
+  /* Pre-render & preload all 10 studio cover images once for zero-flicker, 0 px layout-shift switching */
+  const trackCoverNodes = [];
+  if (nowPlayingArt) {
+    const existingFirst = nowPlayingArt.querySelector('img[data-cover-idx="0"]');
+    DEMO_TRACKS.forEach((track, idx) => {
+      let img;
+      if (idx === 0 && existingFirst) {
+        img = existingFirst;
+      } else {
+        img = document.createElement('img');
+        img.className = 'now-playing__cover';
+        img.dataset.coverIdx = String(idx);
+        img.src = track.cover;
+        img.alt = '';
+        img.width = 256;
+        img.height = 256;
+        img.decoding = 'async';
+        img.loading = 'eager';
+        nowPlayingArt.appendChild(img);
+      }
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+      trackCoverNodes.push(img);
+    });
+  }
 
   /* Coaching phrases — 1:1 from values/strings.xml & values-de/strings.xml */
   const TABATA_WORK_CUE_KEYS = [
@@ -1057,7 +1336,12 @@
     }
 
     nowPlayingBar.dataset.trackIdx = String(currentTrackIdx);
-    nowPlayingBar.dataset.trackAccent = String(currentTrackIdx % 5);
+
+    if (nowPlayingArt) {
+      trackCoverNodes.forEach((node, idx) => {
+        node.classList.toggle('is-active', idx === currentTrackIdx);
+      });
+    }
 
     if (nowPlayingTrack) {
       nowPlayingTrack.textContent = track.name;

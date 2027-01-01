@@ -13,9 +13,9 @@
   <meta property="og:image" content="https://mal-apps.github.io/audiotimer-web/assets/logo.png">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="js/i18n.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20270101">
+  <script src="js/i18n.js?v=20270101" defer></script>
+  <script src="app.js?v=20270101" defer></script>
 </head>
 <body data-page="home">
   <header class="site-header">
@@ -273,12 +273,16 @@
 
             <!-- Now Playing Bar (Live Web Audio Beat + Ducking & Auto Skip Indicator) -->
             <div id="nowPlayingBar" class="now-playing" data-track-idx="0">
-              <div class="now-playing__art" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18V5l12-2v13"></path>
-                  <circle cx="6" cy="18" r="3"></circle>
-                  <circle cx="18" cy="16" r="3"></circle>
-                </svg>
+              <div id="nowPlayingArt" class="now-playing__art" aria-hidden="true">
+                <img
+                  class="now-playing__cover is-active"
+                  data-cover-idx="0"
+                  src="assets/covers/track-01.webp"
+                  alt=""
+                  width="256"
+                  height="256"
+                  decoding="async"
+                >
               </div>
               <div class="now-playing__meta">
                 <div class="now-playing__top">
@@ -1003,10 +1007,37 @@
       </button>
 
       <div class="lightbox__stage">
-        <div class="lightbox__bezel">
-          <img id="lightboxImg" src="" alt="" width="1080" height="2400">
+        <div id="lightboxViewport" class="lightbox__viewport">
+          <div id="lightboxTrack" class="lightbox__track">
+            <div class="lightbox__slide" data-lightbox-slide="0">
+              <div class="lightbox__bezel">
+                <img src="assets/screenshots/en/01_home.jpg" alt="" width="1080" height="2400" draggable="false">
+              </div>
+            </div>
+            <div class="lightbox__slide" data-lightbox-slide="1">
+              <div class="lightbox__bezel">
+                <img src="assets/screenshots/en/02_emom.png" alt="" width="1080" height="2400" draggable="false">
+              </div>
+            </div>
+            <div class="lightbox__slide" data-lightbox-slide="2">
+              <div class="lightbox__bezel">
+                <img src="assets/screenshots/en/04_tabata.png" alt="" width="1080" height="2400" draggable="false">
+              </div>
+            </div>
+            <div class="lightbox__slide" data-lightbox-slide="3">
+              <div class="lightbox__bezel">
+                <img src="assets/screenshots/en/05_custom.png" alt="" width="1080" height="2400" draggable="false">
+              </div>
+            </div>
+          </div>
         </div>
-        <p id="lightboxCaption" class="lightbox__caption"></p>
+        <p id="lightboxCaption" class="lightbox__caption" aria-live="polite"></p>
+        <div id="lightboxDots" class="lightbox__dots" role="tablist" aria-label="Screenshot navigation">
+          <button type="button" class="lightbox__dot is-active" data-lightbox-dot="0" role="tab" aria-selected="true" aria-label="Screenshot 1 / 4"></button>
+          <button type="button" class="lightbox__dot" data-lightbox-dot="1" role="tab" aria-selected="false" aria-label="Screenshot 2 / 4"></button>
+          <button type="button" class="lightbox__dot" data-lightbox-dot="2" role="tab" aria-selected="false" aria-label="Screenshot 3 / 4"></button>
+          <button type="button" class="lightbox__dot" data-lightbox-dot="3" role="tab" aria-selected="false" aria-label="Screenshot 4 / 4"></button>
+        </div>
       </div>
 
       <button
