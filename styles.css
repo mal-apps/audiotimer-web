@@ -1388,15 +1388,21 @@ main {
   height: 100%;
 }
 
+.ctrl-btn__svg--pause {
+  display: block;
+}
+
 .ctrl-btn__svg--play {
   display: none;
 }
 
-.ctrl-btn.is-paused .ctrl-btn__svg--pause {
+.ctrl-btn.is-paused .ctrl-btn__svg--pause,
+.ctrl-btn[data-state="paused"] .ctrl-btn__svg--pause {
   display: none;
 }
 
-.ctrl-btn.is-paused .ctrl-btn__svg--play {
+.ctrl-btn.is-paused .ctrl-btn__svg--play,
+.ctrl-btn[data-state="paused"] .ctrl-btn__svg--play {
   display: block;
 }
 
