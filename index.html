@@ -320,11 +320,24 @@
 
             <!-- Controls -->
             <div class="mockup__controls">
-              <button id="timerToggleBtn" type="button" class="ctrl-btn ctrl-btn--accent" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-                  <rect x="14" y="5" width="4" height="14" rx="1"></rect>
-                </svg>
+              <button
+                id="timerToggleBtn"
+                type="button"
+                class="ctrl-btn ctrl-btn--accent"
+                data-state="running"
+                aria-pressed="false"
+                aria-label="Pause timer"
+                title="Pause timer"
+              >
+                <span class="ctrl-btn__icon" aria-hidden="true">
+                  <svg class="ctrl-btn__svg ctrl-btn__svg--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                    <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+                  </svg>
+                  <svg class="ctrl-btn__svg ctrl-btn__svg--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" hidden>
+                    <path d="M7.5 5.4c0-.76.83-1.23 1.48-.84l10.2 6.1a1 1 0 0 1 0 1.68l-10.2 6.1c-.65.39-1.48-.08-1.48-.84V5.4z"></path>
+                  </svg>
+                </span>
                 <span id="timerToggleLabel" data-i18n="widget.btnPause">Pause</span>
               </button>
 

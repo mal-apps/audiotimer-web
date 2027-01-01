@@ -537,6 +537,8 @@
   const phaseButtons = mockup.querySelectorAll('[data-phase-btn]');
   const toggleBtn = document.getElementById('timerToggleBtn');
   const toggleBtnLabel = document.getElementById('timerToggleLabel');
+  const togglePauseIcon = toggleBtn ? toggleBtn.querySelector('.ctrl-btn__svg--pause') : null;
+  const togglePlayIcon = toggleBtn ? toggleBtn.querySelector('.ctrl-btn__svg--play') : null;
   const signalBtn = document.getElementById('timerSignalBtn');
   const signalBtnLabel = document.getElementById('timerSignalLabel');
   const resetBtn = document.getElementById('timerResetBtn');
@@ -563,137 +565,247 @@
     ringArc.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
   }
 
-  /* 10 Distinct Synthesized Workout Beat Tracks — one fresh track & studio cover for every EMOM round */
+  /* 10 Distinct Synthesized Workout Beat Tracks — one fresh musical identity & studio cover for every EMOM round */
   const DEMO_TRACKS = [
     {
+      // 01 · Electro House (E minor, 126 BPM) — punchy club 4/4, sidechain pump, offbeat open hats & syncopated minor stabs
       name: '01 · Overdrive Pulse',
       artist: 'Pulse Lab',
       style: 'Electro House',
       bpm: 126,
       cover: 'assets/covers/track-01.webp',
-      bassWave: 'sawtooth',
-      bassCutoff: 440,
+      swing: 0.07,
+      pump: 0.42,
+      kickProfile: { startHz: 158, baseHz: 46, decay: 0.19, click: 0.16, gain: 0.78 },
+      hatProfile: { freq: 8600, tone: 0.13 },
+      snareProfile: { type: 'clap', freq: 1650, gain: 0.21 },
+      bassProfile: { wave: 'sawtooth', cutoff: 430, envAmt: 520, q: 2.2, subMix: 0.46, gain: 0.23, gate: 1.45 },
+      stabProfile: { wave: 'sawtooth', cutoff: 1250, decay: 0.18, gain: 0.085 },
+      arpProfile: { wave: 'triangle', cutoff: 1900, decay: 0.11, gain: 0.065 },
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
-      hat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1],
+      hat:  [0, 1, 3, 1, 0, 1, 3, 1, 0, 1, 3, 1, 0, 1, 3, 2],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      bass: [82.41, 0, 82.41, 0, 98.0, 0, 110.0, 0, 82.41, 0, 73.42, 0, 98.0, 0, 110.0, 0],
+      perc: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+      bass:  [82.41, 0, 82.41, 98.0, 0, 82.41, 110.0, 0, 82.41, 0, 73.42, 82.41, 0, 98.0, 110.0, 98.0],
+      bassB: [82.41, 0, 123.47, 110.0, 0, 98.0, 82.41, 0, 73.42, 0, 82.41, 98.0, 0, 110.0, 123.47, 98.0],
+      stabSteps: { 0: [329.63, 392.0, 493.88], 6: [329.63, 392.0, 493.88], 11: [293.66, 392.0, 440.0] },
+      arp:  [0, 0, 329.63, 0, 0, 0, 392.0, 0, 0, 0, 493.88, 0, 0, 440.0, 0, 392.0],
     },
     {
+      // 02 · HIIT Techno (F# minor, 138 BPM) — relentless 909 drive, rolling octave acid bass & hypnotic 16th pulse
       name: '02 · Sprint Mode',
       artist: 'Volt Runner',
       style: 'HIIT Techno',
       bpm: 138,
       cover: 'assets/covers/track-02.webp',
-      bassWave: 'square',
-      bassCutoff: 560,
-      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
-      hat: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
+      swing: 0.0,
+      pump: 0.36,
+      kickProfile: { startHz: 175, baseHz: 48, decay: 0.17, click: 0.22, gain: 0.82 },
+      hatProfile: { freq: 9400, tone: 0.14 },
+      snareProfile: { type: 'clap', freq: 1850, gain: 0.19 },
+      bassProfile: { wave: 'square', cutoff: 520, envAmt: 760, q: 3.4, subMix: 0.42, gain: 0.21, gate: 1.15 },
+      stabProfile: { wave: 'square', cutoff: 1100, decay: 0.11, gain: 0.065 },
+      arpProfile: { wave: 'sawtooth', cutoff: 1650, decay: 0.09, gain: 0.072 },
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [1, 2, 3, 1, 1, 2, 3, 1, 1, 2, 3, 1, 1, 2, 3, 2],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-      bass: [92.5, 0, 185.0, 92.5, 110.0, 0, 123.47, 0, 92.5, 0, 185.0, 0, 146.83, 0, 123.47, 110.0],
+      perc: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+      bass:  [92.5, 92.5, 185.0, 92.5, 110.0, 92.5, 185.0, 110.0, 92.5, 92.5, 185.0, 92.5, 138.59, 123.47, 110.0, 92.5],
+      bassB: [92.5, 185.0, 92.5, 110.0, 123.47, 92.5, 185.0, 123.47, 92.5, 185.0, 146.83, 138.59, 123.47, 110.0, 123.47, 138.59],
+      stabSteps: { 3: [369.99, 440.0], 10: [369.99, 554.37] },
+      arp:  [369.99, 0, 440.0, 369.99, 0, 554.37, 440.0, 0, 369.99, 0, 493.88, 440.0, 0, 554.37, 493.88, 440.0],
     },
     {
+      // 03 · Dark Bass (D minor, 118 BPM) — heavy grounded lifting groove, deep sub weight, sparse dark fifth stabs
       name: '03 · Iron Tempo',
       artist: 'Heavy Grid',
       style: 'Dark Bass',
       bpm: 118,
       cover: 'assets/covers/track-03.webp',
-      bassWave: 'sawtooth',
-      bassCutoff: 360,
+      swing: 0.05,
+      pump: 0.25,
+      kickProfile: { startHz: 142, baseHz: 41, decay: 0.26, click: 0.14, gain: 0.84 },
+      hatProfile: { freq: 7200, tone: 0.11 },
+      snareProfile: { type: 'snare', freq: 1450, gain: 0.23 },
+      bassProfile: { wave: 'sawtooth', cutoff: 310, envAmt: 420, q: 2.8, subMix: 0.6, gain: 0.25, gate: 1.9 },
+      stabProfile: { wave: 'sawtooth', cutoff: 880, decay: 0.24, gain: 0.088 },
+      arpProfile: { wave: 'triangle', cutoff: 1200, decay: 0.14, gain: 0.05 },
       kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
-      hat: [0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1],
+      hat:  [0, 0, 2, 0, 1, 0, 2, 0, 0, 0, 2, 0, 1, 0, 3, 1],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      bass: [73.42, 0, 0, 73.42, 87.31, 0, 98.0, 0, 73.42, 0, 65.41, 0, 87.31, 0, 73.42, 0],
+      perc: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0],
+      bass:  [73.42, 0, 0, 73.42, 87.31, 0, 82.41, 0, 73.42, 0, 65.41, 0, 87.31, 0, 73.42, 0],
+      bassB: [73.42, 0, 0, 87.31, 110.0, 0, 87.31, 0, 73.42, 0, 65.41, 73.42, 82.41, 0, 65.41, 0],
+      stabSteps: { 0: [220.0, 293.66, 349.23], 10: [196.0, 261.63, 329.63] },
+      arp:  [0, 0, 0, 293.66, 0, 0, 0, 0, 0, 0, 261.63, 0, 0, 0, 329.63, 0],
     },
     {
+      // 04 · Synth Drive (A minor, 132 BPM) — futuristic retrowave propulsion, 8th driving bass & sparkling 16th arp
       name: '04 · Kinetic Surge',
       artist: 'Neon Circuit',
       style: 'Synth Drive',
       bpm: 132,
       cover: 'assets/covers/track-04.webp',
-      bassWave: 'triangle',
-      bassCutoff: 620,
+      swing: 0.0,
+      pump: 0.4,
+      kickProfile: { startHz: 162, baseHz: 47, decay: 0.18, click: 0.18, gain: 0.77 },
+      hatProfile: { freq: 9100, tone: 0.12 },
+      snareProfile: { type: 'snare', freq: 1900, gain: 0.22 },
+      bassProfile: { wave: 'sawtooth', cutoff: 520, envAmt: 460, q: 1.9, subMix: 0.44, gain: 0.22, gate: 1.35 },
+      stabProfile: { wave: 'sawtooth', cutoff: 1500, decay: 0.21, gain: 0.075 },
+      arpProfile: { wave: 'triangle', cutoff: 2300, decay: 0.12, gain: 0.088 },
       kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
-      hat: [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1],
+      hat:  [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 3, 1],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      bass: [110.0, 0, 130.81, 0, 146.83, 0, 164.81, 0, 110.0, 0, 146.83, 0, 164.81, 146.83, 130.81, 0],
+      perc: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      bass:  [110.0, 0, 110.0, 0, 130.81, 0, 130.81, 0, 98.0, 0, 98.0, 0, 87.31, 0, 98.0, 0],
+      bassB: [110.0, 0, 110.0, 0, 146.83, 0, 130.81, 0, 98.0, 0, 110.0, 0, 87.31, 0, 130.81, 0],
+      stabSteps: { 0: [220.0, 261.63, 329.63], 8: [196.0, 246.94, 293.66], 12: [174.61, 220.0, 261.63] },
+      arp:  [440.0, 523.25, 659.25, 523.25, 440.0, 523.25, 587.33, 523.25, 392.0, 493.88, 587.33, 493.88, 349.23, 440.0, 523.25, 493.88],
     },
     {
+      // 05 · Industrial (C minor / Phrygian, 124 BPM) — stomping double kicks, aggressive square bass & metallic snare
       name: '05 · Barbell Riot',
       artist: 'Steelworks',
       style: 'Industrial',
       bpm: 124,
       cover: 'assets/covers/track-05.webp',
-      bassWave: 'square',
-      bassCutoff: 400,
+      swing: 0.0,
+      pump: 0.22,
+      kickProfile: { startHz: 185, baseHz: 44, decay: 0.22, click: 0.26, gain: 0.85 },
+      hatProfile: { freq: 7800, tone: 0.14 },
+      snareProfile: { type: 'industrial', freq: 1550, gain: 0.26 },
+      bassProfile: { wave: 'square', cutoff: 360, envAmt: 620, q: 4.0, subMix: 0.5, gain: 0.24, gate: 1.55 },
+      stabProfile: { wave: 'square', cutoff: 980, decay: 0.13, gain: 0.082 },
+      arpProfile: { wave: 'square', cutoff: 1400, decay: 0.08, gain: 0.055 },
       kick: [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0],
-      hat: [0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0],
+      hat:  [0, 0, 2, 1, 0, 0, 3, 0, 0, 0, 2, 1, 0, 2, 1, 0],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
-      bass: [65.41, 65.41, 0, 77.78, 87.31, 0, 77.78, 0, 65.41, 0, 98.0, 0, 87.31, 77.78, 65.41, 0],
+      perc: [0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+      bass:  [65.41, 65.41, 0, 69.3, 65.41, 0, 98.0, 0, 65.41, 0, 77.78, 0, 69.3, 65.41, 98.0, 0],
+      bassB: [65.41, 0, 69.3, 65.41, 98.0, 0, 77.78, 69.3, 65.41, 65.41, 0, 98.0, 103.83, 98.0, 69.3, 0],
+      stabSteps: { 2: [261.63, 277.18, 392.0], 11: [261.63, 311.13, 392.0] },
+      arp:  [0, 0, 0, 277.18, 0, 0, 0, 261.63, 0, 0, 0, 311.13, 0, 0, 277.18, 261.63],
     },
     {
+      // 06 · Fast Break (G minor, 144 BPM) — true syncopated breakbeat drums, nimble rolling bass & crisp chord hits
       name: '06 · Apex Velocity',
       artist: 'Hyperline',
       style: 'Fast Break',
       bpm: 144,
       cover: 'assets/covers/track-06.webp',
-      bassWave: 'sawtooth',
-      bassCutoff: 680,
+      swing: 0.04,
+      pump: 0.28,
+      kickProfile: { startHz: 165, baseHz: 50, decay: 0.16, click: 0.19, gain: 0.78 },
+      hatProfile: { freq: 9600, tone: 0.13 },
+      snareProfile: { type: 'snare', freq: 2100, gain: 0.25 },
+      bassProfile: { wave: 'sawtooth', cutoff: 580, envAmt: 520, q: 2.4, subMix: 0.45, gain: 0.22, gate: 1.3 },
+      stabProfile: { wave: 'triangle', cutoff: 1750, decay: 0.16, gain: 0.082 },
+      arpProfile: { wave: 'triangle', cutoff: 2400, decay: 0.1, gain: 0.072 },
       kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
-      hat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0],
+      hat:  [2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 1, 2, 1, 3, 1],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      bass: [98.0, 0, 98.0, 116.54, 130.81, 0, 146.83, 0, 98.0, 0, 130.81, 0, 116.54, 0, 98.0, 87.31],
+      perc: [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
+      bass:  [98.0, 0, 98.0, 116.54, 130.81, 0, 146.83, 0, 98.0, 0, 130.81, 0, 116.54, 0, 98.0, 87.31],
+      bassB: [98.0, 0, 146.83, 130.81, 116.54, 0, 98.0, 0, 116.54, 0, 130.81, 146.83, 155.56, 0, 146.83, 116.54],
+      stabSteps: { 0: [392.0, 466.16, 587.33], 6: [349.23, 440.0, 523.25], 10: [311.13, 392.0, 466.16] },
+      arp:  [0, 0, 587.33, 0, 0, 466.16, 0, 523.25, 0, 0, 587.33, 0, 0, 466.16, 523.25, 0],
     },
     {
+      // 07 · Trap Bounce (B minor, 116 BPM) — booming 808 sub kick, halftime beat-3 snare, rolling trap hats & dark pluck
       name: '07 · Deep Grit',
       artist: 'Subforge',
       style: 'Trap Bounce',
       bpm: 116,
       cover: 'assets/covers/track-07.webp',
-      bassWave: 'triangle',
-      bassCutoff: 340,
-      kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
-      hat: [1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1],
+      swing: 0.08,
+      pump: 0.2,
+      kickProfile: { startHz: 132, baseHz: 38, decay: 0.34, click: 0.12, gain: 0.88 },
+      hatProfile: { freq: 10200, tone: 0.13 },
+      snareProfile: { type: 'snare', freq: 1950, gain: 0.24 },
+      bassProfile: { wave: 'triangle', cutoff: 290, envAmt: 260, q: 1.8, subMix: 0.68, gain: 0.26, gate: 2.35 },
+      stabProfile: { wave: 'triangle', cutoff: 1150, decay: 0.22, gain: 0.072 },
+      arpProfile: { wave: 'sine', cutoff: 2200, decay: 0.17, gain: 0.075 },
+      kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+      hat:  [2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 2, 2, 3],
       clap: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-      bass: [61.74, 0, 0, 61.74, 0, 73.42, 82.41, 0, 61.74, 0, 0, 73.42, 92.5, 0, 82.41, 0],
+      perc: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      bass:  [61.74, 0, 0, 0, 0, 0, 61.74, 0, 0, 0, 73.42, 0, 0, 0, 82.41, 0],
+      bassB: [61.74, 0, 0, 0, 0, 0, 73.42, 0, 0, 0, 82.41, 0, 92.5, 0, 73.42, 0],
+      stabSteps: { 0: [246.94, 293.66, 369.99], 12: [220.0, 293.66, 369.99] },
+      arp:  [493.88, 0, 0, 587.33, 0, 0, 493.88, 0, 0, 0, 554.37, 0, 0, 493.88, 0, 440.0],
     },
     {
+      // 08 · Tech House (F minor, 130 BPM) — groovy swung 4/4, bouncy funky bass, crisp rim percussion & warm short chords
       name: '08 · Turbo Cadence',
       artist: 'Aero Beats',
       style: 'Tech House',
       bpm: 130,
       cover: 'assets/covers/track-08.webp',
-      bassWave: 'sawtooth',
-      bassCutoff: 500,
-      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
-      hat: [0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1],
+      swing: 0.12,
+      pump: 0.45,
+      kickProfile: { startHz: 155, baseHz: 46, decay: 0.18, click: 0.17, gain: 0.8 },
+      hatProfile: { freq: 8900, tone: 0.13 },
+      snareProfile: { type: 'clap', freq: 1750, gain: 0.2 },
+      bassProfile: { wave: 'sawtooth', cutoff: 460, envAmt: 480, q: 2.6, subMix: 0.48, gain: 0.24, gate: 1.35 },
+      stabProfile: { wave: 'sawtooth', cutoff: 1200, decay: 0.14, gain: 0.082 },
+      arpProfile: { wave: 'triangle', cutoff: 1850, decay: 0.1, gain: 0.058 },
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      hat:  [0, 1, 3, 0, 0, 1, 3, 1, 0, 1, 3, 0, 0, 1, 3, 2],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-      bass: [87.31, 0, 130.81, 0, 87.31, 103.83, 116.54, 0, 87.31, 0, 130.81, 0, 116.54, 0, 103.83, 0],
+      perc: [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0],
+      bass:  [87.31, 0, 0, 87.31, 0, 103.83, 116.54, 0, 87.31, 0, 130.81, 0, 116.54, 0, 103.83, 0],
+      bassB: [87.31, 0, 130.81, 0, 0, 103.83, 116.54, 130.81, 87.31, 0, 103.83, 0, 116.54, 103.83, 77.78, 0],
+      stabSteps: { 2: [349.23, 415.3, 523.25], 10: [311.13, 392.0, 466.16], 14: [349.23, 415.3, 523.25] },
+      arp:  [0, 0, 0, 349.23, 0, 0, 0, 415.3, 0, 0, 0, 523.25, 0, 0, 466.16, 0],
     },
     {
+      // 09 · Hard Electro (G# minor, 136 BPM) — razor-sharp syncopated electro kick, edgy square bass & laser arpeggio
       name: '09 · Redline Focus',
       artist: 'Kinetix',
       style: 'Hard Electro',
       bpm: 136,
       cover: 'assets/covers/track-09.webp',
-      bassWave: 'square',
-      bassCutoff: 590,
+      swing: 0.0,
+      pump: 0.34,
+      kickProfile: { startHz: 180, baseHz: 47, decay: 0.17, click: 0.24, gain: 0.82 },
+      hatProfile: { freq: 9500, tone: 0.14 },
+      snareProfile: { type: 'industrial', freq: 1850, gain: 0.23 },
+      bassProfile: { wave: 'square', cutoff: 540, envAmt: 720, q: 3.6, subMix: 0.42, gain: 0.22, gate: 1.2 },
+      stabProfile: { wave: 'square', cutoff: 1350, decay: 0.12, gain: 0.075 },
+      arpProfile: { wave: 'sawtooth', cutoff: 1950, decay: 0.09, gain: 0.076 },
       kick: [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0],
-      hat: [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
+      hat:  [1, 1, 3, 0, 1, 1, 3, 1, 1, 1, 3, 0, 1, 2, 3, 2],
       clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-      bass: [103.83, 0, 103.83, 0, 123.47, 0, 138.59, 0, 103.83, 123.47, 155.56, 0, 138.59, 0, 123.47, 0],
+      perc: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+      bass:  [103.83, 0, 103.83, 207.65, 123.47, 0, 138.59, 0, 103.83, 123.47, 155.56, 0, 138.59, 0, 123.47, 103.83],
+      bassB: [103.83, 207.65, 103.83, 0, 138.59, 0, 155.56, 138.59, 103.83, 0, 123.47, 155.56, 164.81, 155.56, 138.59, 123.47],
+      stabSteps: { 0: [415.3, 493.88, 622.25], 7: [369.99, 466.16, 554.37], 14: [415.3, 493.88, 622.25] },
+      arp:  [415.3, 0, 493.88, 0, 622.25, 0, 493.88, 415.3, 415.3, 0, 554.37, 0, 622.25, 554.37, 493.88, 0],
     },
     {
+      // 10 · Power Anthem (A minor -> C major lift, 140 BPM) — triumphant driving finisher, uplifting power chords & bright arp
       name: '10 · Final Push',
       artist: 'Peak State',
       style: 'Power Anthem',
       bpm: 140,
       cover: 'assets/covers/track-10.webp',
-      bassWave: 'sawtooth',
-      bassCutoff: 650,
-      kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
-      hat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],
-      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
-      bass: [110.0, 0, 164.81, 0, 146.83, 0, 164.81, 196.0, 110.0, 0, 146.83, 0, 164.81, 196.0, 220.0, 0],
+      swing: 0.0,
+      pump: 0.44,
+      kickProfile: { startHz: 170, baseHz: 46, decay: 0.19, click: 0.21, gain: 0.83 },
+      hatProfile: { freq: 9200, tone: 0.14 },
+      snareProfile: { type: 'clap', freq: 1800, gain: 0.22 },
+      bassProfile: { wave: 'sawtooth', cutoff: 580, envAmt: 620, q: 2.3, subMix: 0.46, gain: 0.23, gate: 1.4 },
+      stabProfile: { wave: 'sawtooth', cutoff: 1650, decay: 0.22, gain: 0.09 },
+      arpProfile: { wave: 'triangle', cutoff: 2500, decay: 0.11, gain: 0.085 },
+      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+      hat:  [1, 1, 3, 1, 1, 1, 3, 1, 1, 1, 3, 1, 1, 2, 3, 2],
+      clap: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      perc: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+      bass:  [110.0, 0, 110.0, 130.81, 87.31, 0, 87.31, 110.0, 98.0, 0, 98.0, 123.47, 130.81, 0, 146.83, 123.47],
+      bassB: [110.0, 0, 164.81, 146.83, 87.31, 0, 130.81, 110.0, 98.0, 0, 146.83, 130.81, 130.81, 146.83, 164.81, 196.0],
+      stabSteps: { 0: [220.0, 329.63, 440.0], 4: [174.61, 261.63, 349.23], 8: [196.0, 293.66, 392.0], 12: [261.63, 329.63, 392.0] },
+      arp:  [440.0, 523.25, 659.25, 880.0, 523.25, 659.25, 783.99, 659.25, 392.0, 493.88, 587.33, 783.99, 523.25, 659.25, 783.99, 880.0],
     },
   ];
 
@@ -785,6 +897,10 @@
   let audioCtx = null;
   let masterCompressor = null;
   let musicGain = null;
+  let musicMidEq = null;
+  let musicLowShelf = null;
+  let activeTrackBus = null;
+  let activeMelodicBus = null;
   let cueGain = null;
   let noiseBuffer = null;
   let shortBeepBuffer = null;
@@ -837,16 +953,30 @@
     if (!audioCtx) {
       audioCtx = new AudioCtx();
       masterCompressor = audioCtx.createDynamicsCompressor();
-      masterCompressor.threshold.value = -10;
-      masterCompressor.knee.value = 18;
-      masterCompressor.ratio.value = 4;
-      masterCompressor.attack.value = 0.004;
+      masterCompressor.threshold.value = -12;
+      masterCompressor.knee.value = 16;
+      masterCompressor.ratio.value = 4.5;
+      masterCompressor.attack.value = 0.003;
       masterCompressor.release.value = 0.14;
       masterCompressor.connect(audioCtx.destination);
 
       musicGain = audioCtx.createGain();
       musicGain.gain.setValueAtTime(MUSIC_GAIN_NORMAL, audioCtx.currentTime);
       musicGain.connect(masterCompressor);
+
+      // Keep vocal presence mids (1.45 kHz) tidy so voice cues & 880 Hz beeps stay crystal clear
+      musicMidEq = audioCtx.createBiquadFilter();
+      musicMidEq.type = 'peaking';
+      musicMidEq.frequency.value = 1450;
+      musicMidEq.Q.value = 0.85;
+      musicMidEq.gain.value = -3.8;
+      musicMidEq.connect(musicGain);
+
+      musicLowShelf = audioCtx.createBiquadFilter();
+      musicLowShelf.type = 'lowshelf';
+      musicLowShelf.frequency.value = 95;
+      musicLowShelf.gain.value = 1.8;
+      musicLowShelf.connect(musicMidEq);
 
       // Direct unity-gain path to destination so the 0.48-amplitude sine beeps
       // play uncolored, matching Android SoundPool playback at volume 1.0f.
@@ -857,8 +987,8 @@
       shortBeepBuffer = createAndroidBeepBuffer(audioCtx, BEEP_SHORT_DURATION_MS);
       longBeepBuffer = createAndroidBeepBuffer(audioCtx, BEEP_LONG_DURATION_MS);
 
-      // Shared white-noise buffer for hi-hat & clap synthesis
-      const bufferLen = Math.floor(audioCtx.sampleRate * 0.25);
+      // Shared white-noise buffer (0.4 s) for hi-hat, snare & clap synthesis
+      const bufferLen = Math.floor(audioCtx.sampleRate * 0.4);
       noiseBuffer = audioCtx.createBuffer(1, bufferLen, audioCtx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferLen; i += 1) {
@@ -872,123 +1002,465 @@
     return audioCtx;
   }
 
-  function synthKick(time) {
-    if (!audioCtx || !musicGain) {
+  function createFreshTrackBuses(fadeInSec = 0.025) {
+    if (!audioCtx || !musicLowShelf) {
       return;
     }
+    const now = audioCtx.currentTime;
+
+    if (activeTrackBus) {
+      const oldTrackBus = activeTrackBus;
+      const oldMelodicBus = activeMelodicBus;
+      try {
+        oldTrackBus.gain.cancelScheduledValues(now);
+        oldTrackBus.gain.setValueAtTime(Math.max(0.0001, oldTrackBus.gain.value), now);
+        oldTrackBus.gain.setTargetAtTime(0.0001, now, 0.014);
+      } catch (_err) {
+        // Ignore gain ramp errors
+      }
+      window.setTimeout(() => {
+        try {
+          if (oldMelodicBus) oldMelodicBus.disconnect();
+          oldTrackBus.disconnect();
+        } catch (_err) {
+          // Ignore already disconnected nodes
+        }
+      }, 140);
+    }
+
+    const trackBus = audioCtx.createGain();
+    trackBus.gain.setValueAtTime(0.0001, now);
+    trackBus.gain.linearRampToValueAtTime(1.0, now + Math.max(0.01, fadeInSec));
+    trackBus.connect(musicLowShelf);
+
+    // Sidechain bus for bass, stabs & arps — subtly pumps when kicks hit
+    const melodicBus = audioCtx.createGain();
+    melodicBus.gain.setValueAtTime(1.0, now);
+    melodicBus.connect(trackBus);
+
+    activeTrackBus = trackBus;
+    activeMelodicBus = melodicBus;
+  }
+
+  function fadeOutActiveTrackBus() {
+    if (!audioCtx || !activeTrackBus) {
+      return;
+    }
+    const now = audioCtx.currentTime;
+    const oldTrackBus = activeTrackBus;
+    const oldMelodicBus = activeMelodicBus;
+    activeTrackBus = null;
+    activeMelodicBus = null;
+    try {
+      oldTrackBus.gain.cancelScheduledValues(now);
+      oldTrackBus.gain.setValueAtTime(Math.max(0.0001, oldTrackBus.gain.value), now);
+      oldTrackBus.gain.setTargetAtTime(0.0001, now, 0.014);
+    } catch (_err) {
+      // Ignore gain ramp errors
+    }
+    window.setTimeout(() => {
+      try {
+        if (oldMelodicBus) oldMelodicBus.disconnect();
+        oldTrackBus.disconnect();
+      } catch (_err) {
+        // Ignore already disconnected nodes
+      }
+    }, 120);
+  }
+
+  function triggerSidechainPump(time, amount, releaseSec) {
+    if (!activeMelodicBus || !amount || amount <= 0) {
+      return;
+    }
+    const dip = Math.max(0.42, 1.0 - amount);
+    const param = activeMelodicBus.gain;
+    param.setTargetAtTime(dip, time, 0.004);
+    param.setTargetAtTime(1.0, time + 0.024, Math.max(0.045, releaseSec));
+  }
+
+  function synthKick(time, track, accent = 1.0) {
+    if (!audioCtx || !activeTrackBus) {
+      return;
+    }
+    const cfg = track.kickProfile || { startHz: 158, baseHz: 46, decay: 0.19, click: 0.16, gain: 0.78 };
+    const peak = cfg.gain * accent;
+    const decay = cfg.decay;
+
+    // Punchy sine body with fast pitch drop
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(148, time);
-    osc.frequency.exponentialRampToValueAtTime(44, time + 0.11);
+    osc.frequency.setValueAtTime(cfg.startHz, time);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(28, cfg.baseHz), time + Math.min(0.075, decay * 0.42));
 
-    gain.gain.setValueAtTime(0.75, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + decay);
 
     osc.connect(gain);
-    gain.connect(musicGain);
+    gain.connect(activeTrackBus);
     osc.start(time);
-    osc.stop(time + 0.19);
+    osc.stop(time + decay + 0.02);
+
+    // Subtle transient click layer so the kick punches on phone speakers too
+    if (noiseBuffer && cfg.click > 0) {
+      const clickSrc = audioCtx.createBufferSource();
+      clickSrc.buffer = noiseBuffer;
+      const clickFilter = audioCtx.createBiquadFilter();
+      clickFilter.type = 'bandpass';
+      clickFilter.frequency.setValueAtTime(2400, time);
+      clickFilter.Q.setValueAtTime(1.3, time);
+
+      const clickGain = audioCtx.createGain();
+      clickGain.gain.setValueAtTime(0.0001, time);
+      clickGain.gain.linearRampToValueAtTime(cfg.click * accent, time + 0.0015);
+      clickGain.gain.exponentialRampToValueAtTime(0.0005, time + 0.016);
+
+      clickSrc.connect(clickFilter);
+      clickFilter.connect(clickGain);
+      clickGain.connect(activeTrackBus);
+      clickSrc.start(time);
+      clickSrc.stop(time + 0.02);
+    }
+
+    if (track.pump > 0) {
+      const stepSec = 60 / track.bpm / 4;
+      triggerSidechainPump(time, track.pump * accent, stepSec * 0.85);
+    }
   }
 
-  function synthHat(time, accent) {
-    if (!audioCtx || !musicGain || !noiseBuffer) {
+  function synthHat(time, hatType, track, phraseLift = 1.0) {
+    if (!audioCtx || !activeTrackBus || !noiseBuffer || !hatType) {
       return;
     }
+    const cfg = track.hatProfile || { freq: 8600, tone: 0.13 };
+    const isOpen = hatType === 3;
+    const isAccent = hatType === 2;
+
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.setValueAtTime(7600, time);
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(Math.min(13000, cfg.freq * (isOpen ? 0.92 : 1.0) * phraseLift), time);
+
+    const decay = isOpen ? 0.17 : isAccent ? 0.052 : 0.032;
+    const peak = (isOpen ? 0.145 : isAccent ? 0.125 : 0.072) * (cfg.tone / 0.13);
 
     const gain = audioCtx.createGain();
-    const peak = accent ? 0.14 : 0.085;
-    gain.gain.setValueAtTime(peak, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.048);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0006, time + decay);
 
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(musicGain);
+    src.connect(hp);
+    hp.connect(gain);
+    gain.connect(activeTrackBus);
     src.start(time);
-    src.stop(time + 0.055);
+    src.stop(time + decay + 0.015);
   }
 
-  function synthClap(time) {
-    if (!audioCtx || !musicGain || !noiseBuffer) {
+  function synthSnareOrClap(time, track, accent = 1.0) {
+    if (!audioCtx || !activeTrackBus || !noiseBuffer) {
       return;
     }
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuffer;
+    const cfg = track.snareProfile || { type: 'clap', freq: 1700, gain: 0.21 };
+    const peak = cfg.gain * accent;
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1750, time);
-    filter.Q.setValueAtTime(1.4, time);
+    if (cfg.type === 'snare' || cfg.type === 'industrial') {
+      // Snappy pitched snare body
+      const bodyOsc = audioCtx.createOscillator();
+      const bodyGain = audioCtx.createGain();
+      bodyOsc.type = 'triangle';
+      bodyOsc.frequency.setValueAtTime(cfg.type === 'industrial' ? 235 : 195, time);
+      bodyOsc.frequency.exponentialRampToValueAtTime(105, time + 0.065);
 
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.18, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+      bodyGain.gain.setValueAtTime(0.0001, time);
+      bodyGain.gain.linearRampToValueAtTime(peak * 0.9, time + 0.0025);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0006, time + 0.095);
 
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(musicGain);
-    src.start(time);
-    src.stop(time + 0.12);
+      bodyOsc.connect(bodyGain);
+      bodyGain.connect(activeTrackBus);
+      bodyOsc.start(time);
+      bodyOsc.stop(time + 0.105);
+
+      // Crisp snare wires / metallic noise
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = cfg.type === 'industrial' ? 'bandpass' : 'highpass';
+      filter.frequency.setValueAtTime(cfg.type === 'industrial' ? cfg.freq : 2500, time);
+      if (cfg.type === 'industrial') {
+        filter.Q.setValueAtTime(1.5, time);
+      }
+
+      const nGain = audioCtx.createGain();
+      const tail = cfg.type === 'industrial' ? 0.145 : 0.115;
+      nGain.gain.setValueAtTime(0.0001, time);
+      nGain.gain.linearRampToValueAtTime(peak * 0.85, time + 0.003);
+      nGain.gain.exponentialRampToValueAtTime(0.0006, time + tail);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(activeTrackBus);
+      noise.start(time);
+      noise.stop(time + tail + 0.015);
+      return;
+    }
+
+    // Layered multi-burst handclap (3 crisp micro-transients + airy tail)
+    const offsets = [0, 0.01, 0.021];
+    offsets.forEach((offset, i) => {
+      const t = time + offset;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(cfg.freq + i * 95, t);
+      filter.Q.setValueAtTime(1.35, t);
+
+      const isFinalBurst = i === offsets.length - 1;
+      const dur = isFinalBurst ? 0.125 : 0.022;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak * (isFinalBurst ? 0.88 : 0.62), t + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(activeTrackBus);
+      src.start(t);
+      src.stop(t + dur + 0.012);
+    });
   }
 
-  function synthBass(time, freq, track) {
-    if (!audioCtx || !musicGain || !freq) {
+  function synthRimPerc(time, accent = 1.0) {
+    if (!audioCtx || !activeTrackBus) {
       return;
     }
     const osc = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const gain = audioCtx.createGain();
 
-    osc.type = track.bassWave || 'sawtooth';
-    osc.frequency.setValueAtTime(freq, time);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(840, time);
+    osc.frequency.exponentialRampToValueAtTime(420, time + 0.024);
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(track.bassCutoff || 440, time);
-    filter.Q.setValueAtTime(2.6, time);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1150, time);
+    filter.Q.setValueAtTime(2.4, time);
 
-    const stepSec = 60 / track.bpm / 4;
-    const noteDur = Math.max(0.09, stepSec * 1.65);
-
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.22, time + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + noteDur);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.095 * accent, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0005, time + 0.036);
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(musicGain);
+    gain.connect(activeTrackBus);
     osc.start(time);
-    osc.stop(time + noteDur + 0.02);
+    osc.stop(time + 0.042);
+  }
+
+  function synthBass(time, freq, track, phraseLift = 1.0) {
+    if (!audioCtx || !activeMelodicBus || !freq) {
+      return;
+    }
+    const cfg = track.bassProfile || {
+      wave: 'sawtooth',
+      cutoff: 440,
+      envAmt: 460,
+      q: 2.4,
+      subMix: 0.45,
+      gain: 0.22,
+      gate: 1.5,
+    };
+    const stepSec = 60 / track.bpm / 4;
+    const noteDur = Math.max(0.085, stepSec * cfg.gate);
+
+    // Warm character oscillator with resonant filter envelope
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = cfg.wave;
+    osc.frequency.setValueAtTime(freq, time);
+
+    const baseCutoff = Math.max(120, cfg.cutoff * phraseLift);
+    const envPeakHz = Math.min(3400, baseCutoff + cfg.envAmt * phraseLift);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(envPeakHz, time);
+    filter.frequency.exponentialRampToValueAtTime(baseCutoff * 0.72, time + Math.min(0.16, noteDur * 0.78));
+    filter.Q.setValueAtTime(cfg.q, time);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(cfg.gain, time + 0.008);
+    gain.gain.setTargetAtTime(0.0005, time + noteDur * 0.35, Math.max(0.025, noteDur * 0.24));
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(activeMelodicBus);
+    osc.start(time);
+    osc.stop(time + noteDur + 0.04);
+
+    // Clean fundamental sub-sine layer for studio weight & headphone depth
+    const subOsc = audioCtx.createOscillator();
+    const subGain = audioCtx.createGain();
+    subOsc.type = 'sine';
+    const subFreq = freq > 135 ? freq * 0.5 : freq;
+    subOsc.frequency.setValueAtTime(subFreq, time);
+
+    subGain.gain.setValueAtTime(0.0001, time);
+    subGain.gain.linearRampToValueAtTime(cfg.gain * cfg.subMix, time + 0.008);
+    subGain.gain.exponentialRampToValueAtTime(0.0006, time + noteDur);
+
+    subOsc.connect(subGain);
+    subGain.connect(activeMelodicBus);
+    subOsc.start(time);
+    subOsc.stop(time + noteDur + 0.03);
+  }
+
+  function synthStab(time, chordFreqs, track, phraseLift = 1.0) {
+    if (!audioCtx || !activeMelodicBus || !chordFreqs || chordFreqs.length === 0) {
+      return;
+    }
+    const cfg = track.stabProfile || { wave: 'sawtooth', cutoff: 1200, decay: 0.16, gain: 0.08 };
+    const filter = audioCtx.createBiquadFilter();
+    const env = audioCtx.createGain();
+
+    const startHz = Math.min(3600, cfg.cutoff * 2.0 * phraseLift);
+    const endHz = Math.max(220, cfg.cutoff * 0.58);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(startHz, time);
+    filter.frequency.exponentialRampToValueAtTime(endHz, time + cfg.decay);
+    filter.Q.setValueAtTime(1.6, time);
+
+    const perVoiceGain = cfg.gain / Math.sqrt(chordFreqs.length);
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.linearRampToValueAtTime(perVoiceGain, time + 0.007);
+    env.gain.exponentialRampToValueAtTime(0.0006, time + cfg.decay + 0.04);
+
+    filter.connect(env);
+    env.connect(activeMelodicBus);
+
+    chordFreqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = cfg.wave;
+      osc.frequency.setValueAtTime(f, time);
+      osc.detune.setValueAtTime((idx - 1) * 5, time);
+      osc.connect(filter);
+      osc.start(time);
+      osc.stop(time + cfg.decay + 0.06);
+    });
+  }
+
+  function synthArp(time, freq, track, phraseLift = 1.0) {
+    if (!audioCtx || !activeMelodicBus || !freq) {
+      return;
+    }
+    const cfg = track.arpProfile || { wave: 'triangle', cutoff: 1900, decay: 0.1, gain: 0.065 };
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = cfg.wave;
+    osc.frequency.setValueAtTime(freq, time);
+
+    const peakHz = Math.min(4200, cfg.cutoff * 1.65 * phraseLift);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(peakHz, time);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(320, cfg.cutoff * 0.48), time + cfg.decay);
+    filter.Q.setValueAtTime(1.8, time);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(cfg.gain, time + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0006, time + cfg.decay + 0.025);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(activeMelodicBus);
+    osc.start(time);
+    osc.stop(time + cfg.decay + 0.04);
   }
 
   function scheduleBeatStep() {
     if (!audioCtx || !soundEnabled) {
       return;
     }
+    if (!activeTrackBus) {
+      createFreshTrackBuses(0.02);
+    }
+
     const track = DEMO_TRACKS[currentTrackIdx];
     const stepDuration = 60 / track.bpm / 4; // 16th note
+    const swingAmount = track.swing || 0;
 
     while (nextStepTime < audioCtx.currentTime + 0.11) {
       const idx = currentStep % 16;
-      if (track.kick[idx]) {
-        synthKick(nextStepTime);
+      const barIdx = Math.floor(currentStep / 16) % 8;
+      const isTurnaroundBar = barIdx === 3 || barIdx === 7;
+      const isSecondHalf = barIdx >= 4;
+
+      // Subtle 8-bar filter breathing curve so the groove stays alive across a full minute
+      const phraseCurve = [0.88, 0.94, 1.0, 1.12, 1.04, 1.12, 1.18, 1.28];
+      const phraseLift = phraseCurve[barIdx];
+
+      // Optional micro-swing on offbeat 16th steps
+      const swingOffset = idx % 2 === 1 ? stepDuration * swingAmount : 0;
+      const stepTime = Math.max(audioCtx.currentTime + 0.002, nextStepTime + swingOffset);
+
+      // Kick + subtle bar-4/8 pickup fill
+      const hasKick = track.kick[idx] || (isTurnaroundBar && idx === 15 && track.bpm <= 136);
+      if (hasKick) {
+        const kickAccent = idx === 0 ? 1.05 : idx === 15 ? 0.78 : 0.96;
+        synthKick(stepTime, track, kickAccent);
       }
-      if (track.hat[idx]) {
-        synthHat(nextStepTime, idx % 4 === 2);
+
+      // Hi-hats + subtle turnaround shimmer on bar 4 & 8
+      let hatType = track.hat[idx];
+      if (isTurnaroundBar && idx === 14 && hatType < 3) {
+        hatType = 3;
+      } else if (barIdx === 7 && idx === 15 && hatType === 0) {
+        hatType = 2;
       }
+      if (hatType) {
+        synthHat(stepTime, hatType, track, phraseLift);
+      }
+
+      // Snare / clap + bar-8 ghost anticipation
       if (track.clap[idx]) {
-        synthClap(nextStepTime);
+        synthSnareOrClap(stepTime, track, idx === 4 || idx === 12 || idx === 8 ? 1.0 : 0.78);
+      } else if (barIdx === 7 && idx === 14 && track.snareProfile && track.snareProfile.type !== 'clap') {
+        synthSnareOrClap(stepTime, track, 0.62);
       }
-      if (track.bass[idx]) {
-        synthBass(nextStepTime, track.bass[idx], track);
+
+      // Subtle percussive rim/ghost clicks
+      if (track.perc && track.perc[idx]) {
+        synthRimPerc(stepTime, isSecondHalf ? 1.0 : 0.75);
       }
+
+      // Bassline alternates cleanly between A (bars 0..3) and B (bars 4..7) phrases
+      const bassPattern = isSecondHalf && track.bassB ? track.bassB : track.bass;
+      const bassNote = bassPattern[idx];
+      if (bassNote) {
+        synthBass(stepTime, bassNote, track, phraseLift);
+      }
+
+      // Percussive synth stabs (punchier in second half of phrase & on bar 0 accents)
+      if (track.stabSteps && track.stabSteps[idx]) {
+        const playStab = isSecondHalf || idx === 0 || barIdx % 2 === 1;
+        if (playStab) {
+          synthStab(stepTime, track.stabSteps[idx], track, phraseLift);
+        }
+      }
+
+      // Melodic / rhythmic arp pulse enters gently from bar 2 onward for dynamic progression
+      if (track.arp && track.arp[idx] && (barIdx >= 1 || idx % 4 === 0)) {
+        const arpLift = isSecondHalf ? phraseLift * 1.08 : phraseLift * 0.92;
+        synthArp(stepTime, track.arp[idx], track, arpLift);
+      }
+
       nextStepTime += stepDuration;
-      currentStep = (currentStep + 1) % 16;
+      currentStep = (currentStep + 1) % 128; // 8 full bars of 16 steps
     }
   }
 
@@ -1000,6 +1472,7 @@
     if (beatSchedulerId !== null) {
       return;
     }
+    createFreshTrackBuses(0.03);
     currentStep = 0;
     nextStepTime = ctx.currentTime + 0.04;
     beatSchedulerId = window.setInterval(scheduleBeatStep, 25);
@@ -1010,6 +1483,7 @@
       window.clearInterval(beatSchedulerId);
       beatSchedulerId = null;
     }
+    fadeOutActiveTrackBus();
     restoreMusicVolumeImmediate();
   }
 
@@ -1387,7 +1861,8 @@
     currentTrackIdx = (currentTrackIdx + 1) % DEMO_TRACKS.length;
     currentStep = 0;
     if (audioCtx && soundEnabled) {
-      nextStepTime = audioCtx.currentTime + 0.05;
+      createFreshTrackBuses(0.03);
+      nextStepTime = audioCtx.currentTime + 0.045;
     }
     renderNowPlaying({ animate: true, skippedFlash: true });
     if (showBanner) {
@@ -1677,6 +2152,43 @@
     render();
   }
 
+  function syncToggleButton() {
+    if (!toggleBtn) {
+      return;
+    }
+    const isPaused = !state.running;
+    const labelText = t(isPaused ? 'widget.btnResume' : 'widget.btnPause');
+    const actionLabel = t(isPaused ? 'widget.btnResumeAria' : 'widget.btnPauseAria') || labelText;
+
+    toggleBtn.classList.toggle('is-paused', isPaused);
+    toggleBtn.dataset.state = isPaused ? 'paused' : 'running';
+
+    const pressedValue = String(isPaused);
+    if (toggleBtn.getAttribute('aria-pressed') !== pressedValue) {
+      toggleBtn.setAttribute('aria-pressed', pressedValue);
+    }
+
+    if (actionLabel) {
+      if (toggleBtn.getAttribute('aria-label') !== actionLabel) {
+        toggleBtn.setAttribute('aria-label', actionLabel);
+      }
+      if (toggleBtn.getAttribute('title') !== actionLabel) {
+        toggleBtn.setAttribute('title', actionLabel);
+      }
+    }
+
+    if (toggleBtnLabel && labelText && toggleBtnLabel.textContent !== labelText) {
+      toggleBtnLabel.textContent = labelText;
+    }
+
+    if (togglePauseIcon && togglePauseIcon.hidden !== isPaused) {
+      togglePauseIcon.hidden = isPaused;
+    }
+    if (togglePlayIcon && togglePlayIcon.hidden !== !isPaused) {
+      togglePlayIcon.hidden = !isPaused;
+    }
+  }
+
   function syncSoundButton() {
     mockup.dataset.sound = soundEnabled ? 'on' : 'off';
     if (soundBtn) {
@@ -1807,10 +2319,7 @@
       btn.setAttribute('aria-pressed', String(active));
     });
 
-    if (toggleBtn && toggleBtnLabel) {
-      toggleBtnLabel.textContent = t(state.running ? 'widget.btnPause' : 'widget.btnResume');
-      toggleBtn.setAttribute('aria-pressed', String(!state.running));
-    }
+    syncToggleButton();
 
     if (signalBtnLabel) {
       signalBtnLabel.textContent = t(isEmom ? 'widget.btnRoundSwitch' : 'widget.btnSignal');
